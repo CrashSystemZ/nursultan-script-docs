@@ -85,6 +85,7 @@ The top level runs once, at load. While the script is off its handlers, commands
 | `combat` | `Combat` | attack point and target marking — [Interaction](../actions/interaction.md) |
 | `rotations` | `Rotations` | server-side yaw/pitch spoofing — [Rotations](../actions/rotations.md) |
 | `prediction` | `Prediction` | movement and projectile prediction — [Prediction](../actions/prediction.md) |
+| `baritone` | `Baritone` | built-in pathfinder and its processes — [Baritone](../actions/baritone.md) (API 14) |
 | `gpu` | `Gpu` | mesh and pipeline registry — [Your own geometry](../ui/gpu.md) (API 2) |
 | `theme` | `Theme` | client menu and HUD colours and scales — [2D render](../ui/render-2d.md#client-theme) (API 8) |
 | `language` | `String` | client interface language, `en` or `ru` (API 8) |
@@ -118,6 +119,7 @@ Every root throws `ScriptStateException` after the script has been unloaded.
 | `client.slots()` | `Slots` | hotbar and held-slot control |
 | `client.armor()` | `Armor` | worn armor accessor |
 | `client.prediction()` | `Prediction` | movement and projectile prediction |
+| `client.baritone()` | `Baritone` | built-in pathfinder and its processes — [Baritone](../actions/baritone.md) (API 14) |
 | `client.timer()` | `Timer` | a new independent stopwatch on every call — [Timers and tasks](../extras/tasks.md) |
 | `client.filters()` | `EntityFilters` | entity predicate factory, still usable after unload |
 | `client.keys()` | `Keys` | keyboard, mouse and cursor state |
@@ -165,4 +167,4 @@ Every root throws `ScriptStateException` after the script has been unloaded.
 |---|---|---|
 | `requireApi(minimum)` | `Unit` | refuses the load on an older client (throws `ScriptApiException` when `ApiVersion.CURRENT` < `minimum`) |
 
-This client provides API version 10 — see [API versions](../extras/api-versions.md).
+This client provides API version 14 — see [API versions](../extras/api-versions.md).

@@ -42,6 +42,7 @@
     * [Connection packets](actions/packets/s2c-connection.md)
     * [Packet enums](actions/packets/enums.md)
   * [Prediction](actions/prediction.md)
+  * [Baritone](actions/baritone.md)
 
 * [Interface](ui/README.md)
   * [2D render](ui/render-2d.md)

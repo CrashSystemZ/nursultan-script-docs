@@ -1,6 +1,6 @@
 # Event list
 
-51 events, grouped by area. Every one fires on the Minecraft client thread except `PacketReceiveEvent` and `PacketSendEvent`. An event with no member table carries no payload. Subscribing, cancelling and options are on [Subscribing](basics.md).
+54 events, grouped by area. Every one fires on the Minecraft client thread except `PacketReceiveEvent` and `PacketSendEvent`. An event with no member table carries no payload. Subscribing, cancelling and options are on [Subscribing](basics.md).
 
 ```kotlin
 on<BlockHitEvent> {
@@ -540,6 +540,7 @@ Local player only; fires once when a swing starts, and that swing keeps the valu
 | `ScreenCloseEvent` | no | any vanilla screen is closing |
 | `ScreenOpenEvent` | yes | a screen is about to be shown in a world, before it appears (API 12) |
 | `FramebufferResizeEvent` | no | the game window resolution changed |
+| `BaritonePathEvent` | no | Baritone takes a step of pathing (API 14) |
 
 ### ServerConnectEvent
 
@@ -575,3 +576,28 @@ The event can fire again when a parent screen is re-shown.
 |---|---|---|
 | `width()` | `int` | framebuffer width in pixels, not GUI-scaled |
 | `height()` | `int` | framebuffer height in pixels, not GUI-scaled |
+
+### BaritonePathEvent
+
+| Method | Type | Description |
+|---|---|---|
+| `type()` | `BaritonePathEvent.Type` | step of pathing that happened |
+
+### BaritonePathEvent.Type
+
+| Constant | Description |
+|---|---|
+| `CALC_STARTED` | started calculating a path |
+| `CALC_FINISHED_NOW_EXECUTING` | path found, walking it |
+| `CALC_FAILED` | no path found |
+| `NEXT_SEGMENT_CALC_STARTED` | started calculating the next segment ahead |
+| `NEXT_SEGMENT_CALC_FINISHED` | next segment is ready |
+| `CONTINUING_ONTO_PLANNED_NEXT` | segment ended, continuing on the prepared one |
+| `SPLICING_ONTO_NEXT_EARLY` | switched to the prepared segment early |
+| `AT_GOAL` | path ended in the goal |
+| `PATH_FINISHED_NEXT_STILL_CALCULATING` | segment ended, the next one is not ready |
+| `NEXT_CALC_FAILED` | next segment not found |
+| `DISCARD_NEXT` | prepared segment dropped, you are not on it |
+| `CANCELED` | path cancelled |
+
+[Baritone](../actions/baritone.md) can be called from the handler.

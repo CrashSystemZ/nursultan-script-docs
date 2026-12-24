@@ -1,6 +1,6 @@
 # Список событий
 
-51 событие, сгруппированы по областям. Все они приходят в основном потоке Minecraft, кроме `PacketReceiveEvent` и `PacketSendEvent`. Если у события нет таблицы членов — у него нет полезной нагрузки. Подписка, отмена и опции — в [Подписке](basics.md).
+54 события, сгруппированы по областям. Все они приходят в основном потоке Minecraft, кроме `PacketReceiveEvent` и `PacketSendEvent`. Если у события нет таблицы членов — у него нет полезной нагрузки. Подписка, отмена и опции — в [Подписке](basics.md).
 
 ```kotlin
 on<BlockHitEvent> {
@@ -540,6 +540,7 @@ on<BlockHitEvent> {
 | `ScreenCloseEvent` | нет | закрывается любой ванильный экран |
 | `ScreenOpenEvent` | да | вот-вот покажется экран в мире, до его появления (API 12) |
 | `FramebufferResizeEvent` | нет | сменилось разрешение окна игры |
+| `BaritonePathEvent` | нет | Baritone сделал шаг в поиске или ходьбе по пути (API 14) |
 
 ### ServerConnectEvent
 
@@ -575,3 +576,28 @@ on<BlockHitEvent> {
 |---|---|---|
 | `width()` | `int` | ширина фреймбуфера в пикселях, без GUI-масштаба |
 | `height()` | `int` | высота фреймбуфера в пикселях, без GUI-масштаба |
+
+### BaritonePathEvent
+
+| Метод | Тип | Описание |
+|---|---|---|
+| `type()` | `BaritonePathEvent.Type` | какой шаг поиска пути произошёл |
+
+### BaritonePathEvent.Type
+
+| Константа | Описание |
+|---|---|
+| `CALC_STARTED` | начат расчёт пути |
+| `CALC_FINISHED_NOW_EXECUTING` | путь найден, идёт по нему |
+| `CALC_FAILED` | путь не найден |
+| `NEXT_SEGMENT_CALC_STARTED` | начат расчёт следующего отрезка наперёд |
+| `NEXT_SEGMENT_CALC_FINISHED` | следующий отрезок готов |
+| `CONTINUING_ONTO_PLANNED_NEXT` | отрезок кончился, идёт по подготовленному |
+| `SPLICING_ONTO_NEXT_EARLY` | досрочно перешёл на подготовленный отрезок |
+| `AT_GOAL` | путь кончился в цели |
+| `PATH_FINISHED_NEXT_STILL_CALCULATING` | отрезок кончился, следующий ещё считается |
+| `NEXT_CALC_FAILED` | следующий отрезок не найден |
+| `DISCARD_NEXT` | подготовленный отрезок отброшен, ты не на нём |
+| `CANCELED` | путь отменён |
+
+Из обработчика можно вызывать [Baritone](../actions/baritone.md).

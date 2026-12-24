@@ -42,6 +42,7 @@
     * [Пакеты соединения](actions/packets/s2c-connection.md)
     * [Перечисления пакетов](actions/packets/enums.md)
   * [Предсказание](actions/prediction.md)
+  * [Baritone](actions/baritone.md)
 
 * [Интерфейс](ui/README.md)
   * [Рендер 2D](ui/render-2d.md)

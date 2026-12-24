@@ -47,6 +47,7 @@ on<ClientTickEvent> {
 |---|---|---|
 | `container.item(slot)` | `Item` | stack at that `ContainerSlot`; empty item for null or out of range |
 | `container.item(index)` | `Item` | stack at that raw index; empty item when out of range |
+| `container.carried()` | `Item` | stack on the cursor; empty item when there is none (API 14) |
 | `container.items()` | `List<Item>` | every slot in handler order |
 | `container.find(itemId)` | `ContainerSlot` | first slot holding that item id; `NONE` when absent |
 | `container.find(itemId, from, to)` | `ContainerSlot` | same, restricted to an index range |

@@ -47,6 +47,7 @@ on<ClientTickEvent> {
 |---|---|---|
 | `container.item(slot)` | `Item` | стак в этом `ContainerSlot`; пустой предмет при null или вне диапазона |
 | `container.item(index)` | `Item` | стак по сырому индексу; пустой предмет вне диапазона |
+| `container.carried()` | `Item` | стак на курсоре; пустой предмет, если его нет (API 14) |
 | `container.items()` | `List<Item>` | все слоты в порядке хэндлера |
 | `container.find(itemId)` | `ContainerSlot` | первый слот с этим id предмета; `NONE`, если нет |
 | `container.find(itemId, from, to)` | `ContainerSlot` | то же, но в границах диапазона индексов |

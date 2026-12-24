@@ -85,6 +85,7 @@ whenInGame { enabled = true }
 | `combat` | `Combat` | точка удара и пометка цели — [Взаимодействие](../actions/interaction.md) |
 | `rotations` | `Rotations` | подмена yaw/pitch для сервера — [Повороты](../actions/rotations.md) |
 | `prediction` | `Prediction` | предсказание движения и снарядов — [Предсказание](../actions/prediction.md) |
+| `baritone` | `Baritone` | встроенный поиск пути и его процессы — [Baritone](../actions/baritone.md) (API 14) |
 | `gpu` | `Gpu` | реестр мешей и пайплайнов — [Своя геометрия](../ui/gpu.md) (API 2) |
 | `theme` | `Theme` | цвета и масштабы меню и HUD клиента — [Рендер 2D](../ui/render-2d.md#тема-клиента) (API 8) |
 | `language` | `String` | язык интерфейса клиента, `en` или `ru` (API 8) |
@@ -118,6 +119,7 @@ whenInGame { enabled = true }
 | `client.slots()` | `Slots` | управление слотом хотбара и возвратом |
 | `client.armor()` | `Armor` | доступ к надетой броне |
 | `client.prediction()` | `Prediction` | предсказание движения и снарядов |
+| `client.baritone()` | `Baritone` | встроенный поиск пути и его процессы — [Baritone](../actions/baritone.md) (API 14) |
 | `client.timer()` | `Timer` | новый независимый секундомер на каждый вызов — [Таймеры и задачи](../extras/tasks.md) |
 | `client.filters()` | `EntityFilters` | фабрика предикатов сущностей, работает и после выгрузки |
 | `client.keys()` | `Keys` | состояние клавиатуры, мыши и курсора |
@@ -165,4 +167,4 @@ whenInGame { enabled = true }
 |---|---|---|
 | `requireApi(minimum)` | `Unit` | не даёт загрузиться на старом клиенте (бросает `ScriptApiException`, когда `ApiVersion.CURRENT` < `minimum`) |
 
-Этот клиент предоставляет версию API 10 — см. [Версии API](../extras/api-versions.md).
+Этот клиент предоставляет версию API 14 — см. [Версии API](../extras/api-versions.md).

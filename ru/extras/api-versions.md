@@ -1,6 +1,6 @@
 # Версии API
 
-`ApiVersion.CURRENT` равен 10. `requireApi(n)` не даёт скрипту загрузиться на клиенте постарше указанного, но от ошибки компиляции он не спасает: имя, которого в старом SDK нет, не скомпилируется вообще.
+`ApiVersion.CURRENT` равен 14. `requireApi(n)` не даёт скрипту загрузиться на клиенте постарше указанного, но от ошибки компиляции он не спасает: имя, которого в старом SDK нет, не скомпилируется вообще.
 
 ```kotlin
 requireApi(2)
@@ -16,11 +16,11 @@ val mesh = gpu.indexedMesh(format)
 
 | Метод | Тип | Описание |
 |---|---|---|
-| `ApiVersion.CURRENT` | `int` | версия скриптового API этого клиента, сейчас 10 |
+| `ApiVersion.CURRENT` | `int` | версия скриптового API этого клиента, сейчас 14 |
 | `ApiVersion.require(minimum)` | `void` | статический (бросает `ScriptApiException`, когда `CURRENT` < `minimum`) |
 | `requireApi(minimum)` | `Unit` | форма `ApiVersion.require` из DSL (бросает `ScriptApiException`, когда `CURRENT` < `minimum`) |
 
-У `ApiVersion` приватный конструктор: экземпляра нет, только два статических члена, а к каждой ошибке `Unresolved reference` клиент дописывает `this client provides v10`.
+У `ApiVersion` приватный конструктор: экземпляра нет, только два статических члена, а к каждой ошибке `Unresolved reference` клиент дописывает `this client provides v14`.
 Записи пакетов следуют за версией Minecraft, а не за этим номером — см. [Пакеты](../actions/packets.md).
 
 ## Что добавила каждая версия
@@ -283,6 +283,16 @@ API 13 возвращает классы пакетов к виду Minecraft 26
 | убран `S2CCommandTreePacket.Node.suggestionProperties()`; `argumentProperties()` теперь JSON-объект | [Пакеты экранов и чата](../actions/packets/s2c-screens.md) |
 | частица и звук `S2CExplosionPacket` не бывают null | [Пакеты мира](../actions/packets/s2c-world.md) |
 | убран `PlayerAction.CANCEL_USE_ITEM` | [Перечисления пакетов](../actions/packets/enums.md) |
+
+### API 14
+
+| Добавлено в 14 | Где описано |
+|---|---|
+| `client.baritone()` | [Baritone](../actions/baritone.md) |
+| `Baritone`, `BaritonePath`, `BaritoneProcess`, `BaritoneSettings` | [Baritone](../actions/baritone.md) |
+| `Goal`, `Goals` | [Baritone](../actions/baritone.md) |
+| `BaritonePathEvent` | [Список событий](../events/reference.md) |
+| `container.carried()` | [Контейнеры](../game/containers.md) |
 
 Ничего не закрыто пометкой по отдельным членам: всё перечисленное выше есть в клиенте своей версии безусловно, а `requireApi(n)` — единственная проверка.
 API 1 — это та часть, у которой пометки нет вообще; члены API 2 помечены `(API 2)` в таблицах той страницы, которая их описывает.
