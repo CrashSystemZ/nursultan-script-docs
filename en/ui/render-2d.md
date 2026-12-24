@@ -74,6 +74,7 @@ Blur reads the framebuffer at its own place in the queue, so it only blurs comma
 | `r.textShadow(text, x, y, sizePx, argb, shadowArgb, font, weight)` | `void` | named family at that weight (API 2) |
 
 `y` is the line top; the baseline sits at `y + textAscent(...)`. An unknown family falls back to `inter`, and null or empty text is skipped.
+A glyph the font has not rasterised yet is left out of that frame and appears a few frames later.
 
 ## Measuring text
 
@@ -138,7 +139,7 @@ A name that already exists — including the client's own `inter`, `jetbrains-mo
 | Method | Type | Description |
 |---|---|---|
 | `r.texture(identifier, x, y, width, height)` | `void` | Minecraft resource identifier, full 0..1 UV, malformed identifier ignored |
-| `r.texture(texture, x, y, width, height)` | `void` | full 0..1 UV, skipped while the GL id is 0 |
+| `r.texture(texture, x, y, width, height)` | `void` | full 0..1 UV, skipped while `ready()` is false |
 | `r.texture(texture, x, y, width, height, u0, v0, u1, v1)` | `void` | explicit UV rectangle 0..1, u0/v0 top-left, v grows downward |
 | `r.image(fileInAssetsFolder, x, y, width, height)` | `void` | PNG from `scripts/assets`, decoded and uploaded once |
 | `texture(identifier)` | `Texture?` | handle for a Minecraft resource id, null when malformed or empty |
@@ -148,8 +149,7 @@ A name that already exists — including the client's own `inter`, `jetbrains-mo
 | `client.textures().image(fileInAssetsFolder)` | `Texture?` | what `image(file)` calls, uploaded on first draw |
 | `client.textures().image(name, png)` | `Texture?` | what `image(name, bytes)` calls, released when the script is unloaded (API 2) |
 | `handle.name()` | `String` | resource identifier string or the image name |
-| `handle.glId()` | `int` | OpenGL texture id, 0 off the client main thread or before upload |
-| `handle.ready()` | `boolean` | true when `glId()` is non-zero |
+| `handle.ready()` | `boolean` | true once uploaded, false off the client main thread |
 | `handle.width()` | `int` | mip-0 width in px, 0 off the main thread or when unavailable |
 | `handle.height()` | `int` | mip-0 height in px, 0 off the main thread or when unavailable |
 
@@ -223,8 +223,8 @@ The colours and scales the client menu and HUD draw with. `theme` is the DSL roo
 | `theme.hudShadow()` | `int` | HUD element shadow (API 8) |
 | `theme.switchOffBg()` | `int` | disabled switch fill, white at 8% alpha (API 8) |
 | `theme.switchOffThumb()` | `int` | disabled switch thumb, white at 48% alpha (API 8) |
-| `theme.menuScale()` | `float` | menu scale setting, 1, 1.25, 1.5 or 2 (API 8) |
-| `theme.hudScale()` | `float` | HUD scale setting, 1, 1.25, 1.5 or 2 (API 8) |
+| `theme.menuScale()` | `float` | effective menu scale: the selected 1, 1.25, 1.5 or 2, multiplied by the display scale when DPI Aware is on (API 8) |
+| `theme.hudScale()` | `float` | effective HUD scale: the selected 1, 1.25, 1.5 or 2, multiplied by the display scale when DPI Aware is on (API 8) |
 
 ## A world point on the screen
 

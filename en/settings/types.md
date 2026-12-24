@@ -187,7 +187,7 @@ Reference lookup ignores case, dots, dashes, underscores and whitespace.
 |---|---|---|
 | `hotkey.key()` | `Key` | bound key, `Key.UNKNOWN` when unbound or unmapped |
 | `hotkey.key(k)` | `Hotkey` | rebinds the key, modifiers unchanged; null becomes `UNKNOWN` |
-| `hotkey.mods()` | `int` | GLFW modifier bitmask held with the key, 0 when none |
+| `hotkey.mods()` | `int` | `KeyMods` bitmask held with the key, 0 when none (API 11) |
 | `hotkey.bound()` | `boolean` | whether the key is not `UNKNOWN` |
 | `hotkey.id(stableId)` | `Hotkey` | covariant `Setting.id` |
 | `hotkey.visibleWhen(condition)` | `Hotkey` | covariant `Setting.visibleWhen` |

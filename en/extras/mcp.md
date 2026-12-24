@@ -42,7 +42,7 @@ claude mcp add --transport http nursultan http://127.0.0.1:PORT/mcp/TOKEN
 | `script_disable` | `id` | switches the script off; `enabled` |
 | `script_settings` | `id` | `id`, `name`, `enabled`, `status`, `bind`, and every setting |
 | `script_setting_set` | `id`, `key`, `value` | writes one setting; `kind` plus the whole `settings` list |
-| `script_bind_set` | `id`, `key` (`UNKNOWN` clears the bind), `mods` (GLFW bitmask, 0 when omitted) | rebinds the script; the new `bind` |
+| `script_bind_set` | `id`, `key` (`UNKNOWN` clears the bind), `mods` (`KeyMods` bitmask, 0 when omitted) | rebinds the script; the new `bind` |
 | `console_tail` | `sinceId` (omit for the whole buffer), `limit` (default 200, capped at the 1000-line buffer) | `lines` of `id`, `time`, `level` (`INFO`/`WARN`/`ERROR`), `text`, plus `lastId`, `revision`, `dropped` |
 | `game_state` | — | `inGame`, `singleplayer`, `server`, and `dimension`, `x`, `y`, `z`, `username` while in a world |
 
@@ -67,7 +67,7 @@ newest id returns the whole buffer with `reset: true`, because line ids restart 
 | `colorPicker` | an ARGB integer |
 | `selectable` | the `name` of one option, matched case-insensitively |
 | `combo` | an array of option names; every option not listed is deselected |
-| `hotkey` | `"G"` or `{"key": "G", "mods": 2}`; `mods` is a GLFW bitmask |
+| `hotkey` | `"G"` or `{"key": "G", "mods": 192}`; `mods` is a `KeyMods` bitmask |
 | `button` | any value; sending it presses the button |
 | `group` | nothing — a group holds no value and the write fails |
 

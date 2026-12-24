@@ -94,7 +94,7 @@ on<ClientTickEvent> {
 | `player.absorption()` | `float` | absorption (yellow) hearts |
 | `player.armorPoints()` | `int` | armor points, 0..20 |
 | `player.bypassedHealth()` | `float` | scoreboard health while BypassHealth is on, else `health()` |
-| `player.dead()` | `boolean` | health is at or below zero |
+| `player.dead()` | `boolean` | health is at or below zero, or the entity has died (API 11) |
 | `player.deathTicks()` | `int` | ticks since death, 0 while alive |
 | `player.hurtTicks()` | `int` | remaining hurt-animation ticks |
 | `player.hasEffect(effectId)` | `boolean` | an effect with that exact namespaced id is active |
@@ -146,7 +146,7 @@ Exhaustion and the healing/starving tick counter are server-side, stay at zero o
 | `player.hasCustomName()` | `boolean` | entity carries a custom name |
 | `player.customName()` | `String?` | plain custom name, null when there is none |
 | `player.team()` | `String?` | scoreboard team name, null when in no team |
-| `player.teamColor()` | `int` | opaque ARGB team colour, -1 without team or colour |
+| `player.teamColor()` | `Integer?` | opaque ARGB team colour, null without team or colour (API 11) |
 | `player.isFriend()` | `boolean` | name is in the client friend list |
 | `player.isParty()` | `boolean` | name is a party member |
 | `player.isAlly()` | `boolean` | friend, party or NoFriendDamage teammate; always false while NoFriendDamage is off |
@@ -176,8 +176,11 @@ Exhaustion and the healing/starving tick counter are server-side, stay at zero o
 | `player.blocking()` | `boolean` | blocking with a shield |
 | `player.itemUseTicks()` | `int` | ticks the current item has been used for |
 | `player.itemUseTicksLeft()` | `int` | ticks left before the use completes |
-| `player.swinging()` | `boolean` | hand-swing animation is running (API 2) |
-| `player.swingTicks()` | `int` | current hand-swing animation tick (API 2) |
+| `player.swinging()` | `boolean` | a swing is running (API 2) |
+| `player.swingTicks()` | `int` | ticks into the running swing, from 0 (API 11) |
+| `player.swingHand()` | `Hand?` | hand of the running swing, null when not swinging (API 11) |
+| `player.swingAnimation()` | `String?` | animation of the running swing: none, whack, stab; null when not swinging (API 11) |
+| `player.swingDurationTicks()` | `int` | length of the running swing in ticks, 0 when not swinging (API 11) |
 
 ## Reach and attack cooldown
 

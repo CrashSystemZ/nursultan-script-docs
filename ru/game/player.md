@@ -94,7 +94,7 @@ on<ClientTickEvent> {
 | `player.absorption()` | `float` | жёлтые сердца поглощения |
 | `player.armorPoints()` | `int` | очки брони, 0..20 |
 | `player.bypassedHealth()` | `float` | здоровье с табло, пока включён BypassHealth, иначе `health()` |
-| `player.dead()` | `boolean` | здоровье не выше нуля |
+| `player.dead()` | `boolean` | здоровье не выше нуля или сущность умерла (API 11) |
 | `player.deathTicks()` | `int` | тиков с момента смерти, 0 пока жив |
 | `player.hurtTicks()` | `int` | остаток тиков анимации урона |
 | `player.hasEffect(effectId)` | `boolean` | активен эффект ровно с этим полным id |
@@ -146,7 +146,7 @@ Exhaustion и тиковый счётчик хила и урона от голо
 | `player.hasCustomName()` | `boolean` | на сущности висит кастомное имя |
 | `player.customName()` | `String?` | кастомное имя текстом, null если его нет |
 | `player.team()` | `String?` | имя команды на табло, null если команды нет |
-| `player.teamColor()` | `int` | непрозрачный ARGB цвет команды, -1 без команды или цвета |
+| `player.teamColor()` | `Integer?` | непрозрачный ARGB цвет команды, null без команды или цвета (API 11) |
 | `player.isFriend()` | `boolean` | имя есть в списке друзей клиента |
 | `player.isParty()` | `boolean` | имя есть в пати |
 | `player.isAlly()` | `boolean` | друг, пати или тиммейт NoFriendDamage; всегда false, пока NoFriendDamage выключен |
@@ -176,8 +176,11 @@ Exhaustion и тиковый счётчик хила и урона от голо
 | `player.blocking()` | `boolean` | блокирует щитом |
 | `player.itemUseTicks()` | `int` | сколько тиков используется текущий предмет |
 | `player.itemUseTicksLeft()` | `int` | сколько тиков осталось до конца использования |
-| `player.swinging()` | `boolean` | идёт анимация замаха (API 2) |
-| `player.swingTicks()` | `int` | текущий тик анимации замаха (API 2) |
+| `player.swinging()` | `boolean` | идёт взмах (API 2) |
+| `player.swingTicks()` | `int` | тиков с начала текущего взмаха, с 0 (API 11) |
+| `player.swingHand()` | `Hand?` | рука текущего взмаха, null без взмаха (API 11) |
+| `player.swingAnimation()` | `String?` | анимация текущего взмаха: none, whack, stab; null без взмаха (API 11) |
+| `player.swingDurationTicks()` | `int` | длина текущего взмаха в тиках, 0 без взмаха (API 11) |
 
 ## Досягаемость и откат атаки
 

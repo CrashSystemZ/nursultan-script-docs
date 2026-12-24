@@ -57,7 +57,7 @@ on<PrePlayerTickEvent> {
     if (hit !is Hit.OnBlock) return@on
 
     val against = world.block(hit.blockX(), hit.blockY(), hit.blockZ())
-    if (!against.blocksMovement()) return@on
+    if (!against.hasCollision()) return@on
 
     val (dx, dy, dz) = offset(hit.side())
     val x = hit.blockX() + dx
@@ -65,7 +65,7 @@ on<PrePlayerTickEvent> {
     val z = hit.blockZ() + dz
 
     val cell = world.block(x, y, z)
-    if (cell.blocksMovement() || !cell.replaceable()) return@on
+    if (cell.hasCollision() || !cell.replaceable()) return@on
 
     val cellBox = Box(x.toDouble(), y.toDouble(), z.toDouble(), x + 1.0, y + 1.0, z + 1.0)
     if (!world.isFree(cellBox)) {
@@ -84,7 +84,7 @@ on<PrePlayerTickEvent> {
     slots.using(slot) {
         interaction.placeBlock(hit.blockX(), hit.blockY(), hit.blockZ(), hit.side(), Hand.MAIN_HAND)
         if (swing.value()) {
-            interaction.swing(Hand.MAIN_HAND)
+            interaction.swing()
         }
     }
     sincePlace.reset()

@@ -187,7 +187,7 @@ on<ClientTickEvent> {
 |---|---|---|
 | `hotkey.key()` | `Key` | привязанная клавиша, `Key.UNKNOWN` если не привязана или не распознана |
 | `hotkey.key(k)` | `Hotkey` | перепривязывает клавишу, модификаторы не трогает; null становится `UNKNOWN` |
-| `hotkey.mods()` | `int` | битовая маска модификаторов GLFW, 0 если их нет |
+| `hotkey.mods()` | `int` | маска `KeyMods`, зажатая вместе с клавишей, 0 если их нет (API 11) |
 | `hotkey.bound()` | `boolean` | не равна ли клавиша `UNKNOWN` |
 | `hotkey.id(stableId)` | `Hotkey` | ковариантный `Setting.id` |
 | `hotkey.visibleWhen(condition)` | `Hotkey` | ковариантный `Setting.visibleWhen` |

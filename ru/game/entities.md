@@ -96,7 +96,7 @@ on<ClientTickEvent> {
 | Метод | Тип | Описание |
 |---|---|---|
 | `entity.team()` | `String?` | имя команды на табло, null если команды нет |
-| `entity.teamColor()` | `int` | непрозрачный ARGB цвет команды, -1 без команды или цвета |
+| `entity.teamColor()` | `Integer?` | непрозрачный ARGB цвет команды, null без команды или цвета (API 11) |
 | `entity.isFriend()` | `boolean` | имя есть в списке друзей клиента |
 | `entity.isParty()` | `boolean` | имя есть в пати |
 | `entity.isAlly()` | `boolean` | друг, пати или тиммейт NoFriendDamage; всегда false, пока NoFriendDamage выключен |
@@ -128,7 +128,7 @@ on<ClientTickEvent> {
 | `living.absorption()` | `float` | жёлтые сердца поглощения |
 | `living.armorPoints()` | `int` | очки брони, 0..20 |
 | `living.bypassedHealth()` | `float` | здоровье с табло, пока включён BypassHealth, иначе `health()` |
-| `living.dead()` | `boolean` | здоровье не выше нуля |
+| `living.dead()` | `boolean` | здоровье не выше нуля или сущность умерла (API 11) |
 | `living.deathTicks()` | `int` | тиков с момента смерти, 0 пока жива |
 | `living.hurtTicks()` | `int` | остаток тиков анимации урона |
 | `living.bodyYaw()` | `float` | yaw тела в градусах |
@@ -138,8 +138,11 @@ on<ClientTickEvent> {
 | `living.activeItem()` | `Item?` | используемый стак, null если ничего |
 | `living.itemUseTicks()` | `int` | сколько тиков использует предмет |
 | `living.itemUseTicksLeft()` | `int` | сколько тиков осталось до конца использования |
-| `living.swinging()` | `boolean` | идёт анимация замаха (API 2) |
-| `living.swingTicks()` | `int` | текущий тик анимации замаха (API 2) |
+| `living.swinging()` | `boolean` | идёт взмах (API 2) |
+| `living.swingTicks()` | `int` | тиков с начала текущего взмаха, с 0 (API 11) |
+| `living.swingHand()` | `Hand?` | рука текущего взмаха, null без взмаха (API 11) |
+| `living.swingAnimation()` | `String?` | анимация текущего взмаха: none, whack, stab; null без взмаха (API 11) |
+| `living.swingDurationTicks()` | `int` | длина текущего взмаха в тиках, 0 без взмаха (API 11) |
 | `living.baby()` | `boolean` | детёныш |
 | `living.scale()` | `float` | множитель размера, по умолчанию 1.0 |
 | `living.climbing()` | `boolean` | на блоке, по которому лезут |

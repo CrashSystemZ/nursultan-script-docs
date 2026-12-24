@@ -18,7 +18,7 @@ on<ClientTickEvent> {
 | Method | Type | Description |
 |---|---|---|
 | `keys.isDown(key)` | `boolean` | true while that key or mouse button is held; false for `UNKNOWN` |
-| `keys.mouseDown(button)` | `boolean` | true while that GLFW mouse button is held; false outside 0..7 |
+| `keys.mouseDown(button)` | `boolean` | true while mouse button 1..8 is held: 1 left, 2 middle, 3 right (API 11) |
 | `keys.mouseX()` | `float` | cursor x in framebuffer pixels |
 | `keys.mouseY()` | `float` | cursor y in framebuffer pixels |
 | `keys.cursorLocked()` | `boolean` | true while the cursor is grabbed for camera look |
@@ -63,14 +63,15 @@ Writes are queued onto the client thread, so `key()` can still report the old va
 | Method | Type | Description |
 |---|---|---|
 | `KeyMods.NONE` | `int` | 0, no modifiers |
-| `KeyMods.SHIFT` | `int` | 1, GLFW shift bit |
-| `KeyMods.CONTROL` | `int` | 2, GLFW control bit |
-| `KeyMods.ALT` | `int` | 4, GLFW alt bit |
-| `KeyMods.SUPER` | `int` | 8, GLFW super/windows bit |
+| `KeyMods.SHIFT` | `int` | 3, left and right shift bits (API 11) |
+| `KeyMods.CONTROL` | `int` | 192, left and right control bits (API 11) |
+| `KeyMods.ALT` | `int` | 768, left and right alt bits (API 11) |
+| `KeyMods.SUPER` | `int` | 3072, left and right super/windows bits (API 11) |
 | `KeyMods.has(mods, mod)` | `boolean` | true when any bit of `mod` is set in `mods` |
 | `KeyMods.of(shift, control, alt)` | `int` | mask from three flags, never sets `SUPER` |
 
-Binds keep only `SHIFT`, `CONTROL` and `ALT`, so `SUPER` never appears in `bind.mods()`.
+Binds keep only `SHIFT`, `CONTROL` and `ALT`, each as the whole two-bit mask, so `SUPER` never appears in `bind.mods()`.
+`KeyEvent.mods()` is the raw 26.4 mask: one bit per side (1 left shift, 2 right shift, 64 left control, …), plus caps lock 8192 and num lock 4096.
 A modifier key bound on its own has its own bit stripped from the mask.
 
 ## Key actions
@@ -97,7 +98,7 @@ A modifier key bound on its own has its own bit stripped from the mask.
 
 ### Key
 
-129 constants, in declaration order:
+128 constants, in declaration order:
 
 | Constant | Description |
 |---|---|
@@ -115,7 +116,7 @@ A modifier key bound on its own has its own bit stripped from the mask.
 | `PAGE_UP`, `PAGE_DOWN`, `HOME`, `END` | labels `PgUp`, `PgDn`, `Home`, `End` |
 | `CAPS_LOCK`, `SCROLL_LOCK`, `NUM_LOCK` | lock keys, labels `Caps`, `Scroll`, `Num` |
 | `PRINT_SCREEN`, `PAUSE` | labels `Print`, `Pause` |
-| `F1` … `F25` | function keys, labels `F1` … `F25` |
+| `F1` … `F24` | function keys, labels `F1` … `F24` |
 | `KP_0` … `KP_9` | numpad digits, labels `Num 0` … `Num 9` |
 | `KP_DECIMAL`, `KP_DIVIDE`, `KP_MULTIPLY`, `KP_SUBTRACT`, `KP_ADD`, `KP_ENTER`, `KP_EQUAL` | numpad keys, labels `Num .` `Num /` `Num *` `Num -` `Num +` `Num Enter` `Num =` |
 | `LEFT_SHIFT`, `LEFT_CONTROL`, `LEFT_ALT`, `LEFT_SUPER` | left modifiers, labels `Shift`, `Ctrl`, `Alt`, `Win` |

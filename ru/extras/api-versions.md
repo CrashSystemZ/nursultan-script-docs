@@ -171,6 +171,41 @@ val mesh = gpu.indexedMesh(format)
 | `EntityModel` | [Мир и блоки](../game/world.md) |
 | `ModelCuboid` | [Мир и блоки](../game/world.md) |
 
+### API 11
+
+API 11 следует за Minecraft 26.4: членов, у которых пропал ванильный аналог, больше нет, остальные ведут себя как в 26.4.
+
+| Добавлено в 11 | Где описано |
+|---|---|
+| `world.overworldClockTicks()` | [Мир и блоки](../game/world.md) |
+| `world.defaultClockTicks()` | [Мир и блоки](../game/world.md) |
+| `living.swingHand()` | [Сущности и фильтры](../game/entities.md) |
+| `living.swingAnimation()` | [Сущности и фильтры](../game/entities.md) |
+| `living.swingDurationTicks()` | [Сущности и фильтры](../game/entities.md) |
+
+| Убрано или изменено в 11 | Где описано |
+|---|---|
+| `world.dayTimeTicks()` убран, бери `world.overworldClockTicks()` | [Мир и блоки](../game/world.md) |
+| `block.blocksMovement()` убран, ванила вместо него проверяет теги блоков: `block.hasTag(tagId)` | [Мир и блоки](../game/world.md) |
+| `block.pistonBehavior()` отдаёт имена из 26.4 | [Мир и блоки](../game/world.md) |
+| `interaction.swing(hand)` заменён на `interaction.swing()` | [Взаимодействие](../actions/interaction.md) |
+| `interaction.attack(target)` машет как ванильная атака и отправляет пакет удара | [Взаимодействие](../actions/interaction.md) |
+| `inventory.dropHeld(wholeStack)` идёт ванильным путём клавиши выброса | [Инвентарь и предметы](../game/inventory.md) |
+| `living.swingTicks()` считает с 0 от начала взмаха | [Сущности и фильтры](../game/entities.md) |
+| `living.dead()` также true, когда сущность умерла | [Сущности и фильтры](../game/entities.md) |
+| `entity.teamColor()` отдаёт `Integer?`, null вместо -1 | [Сущности и фильтры](../game/entities.md) |
+| `team.color()` отдаёт null вместо `reset` у команды без цвета | [Сервер, табло, таблист](../game/server.md) |
+| `team.colorRgb()` отдаёт `Integer?`, null вместо -1 | [Сервер, табло, таблист](../game/server.md) |
+| `CharEvent.mods()` убран | [Список событий](../events/reference.md) |
+| `SwingSpeedEvent` приходит один раз в начале взмаха | [Список событий](../events/reference.md) |
+| `KeyMods.SHIFT`, `CONTROL`, `ALT`, `SUPER` — маски 26.4: 3, 192, 768, 3072 | [Клавиши и бинды](../actions/keys.md) |
+| `KeyEvent.mods()`, `bind.mods()`, `hotkey.mods()` несут маски модификаторов 26.4 | [Клавиши и бинды](../actions/keys.md) |
+| `keys.mouseDown(button)` принимает кнопки 26.4 1..8: 1 левая, 2 средняя, 3 правая | [Клавиши и бинды](../actions/keys.md) |
+| `Key.F25` убрана, в 26.4 нет F25 | [Клавиши и бинды](../actions/keys.md) |
+| `texture.glId()` убран, в 26.4 на Vulkan нет GL id; `ready()` равен true после заливки | [Рендер 2D](../ui/render-2d.md#текстуры) |
+| `user.avatarTextureId()` убран; `user.avatar()` равен null, когда аватара нет | [Твой аккаунт](user.md) |
+| `Render3DEvent.projectionMatrix()` в reversed-Z: ближняя глубина 1, дальняя 0 | [Список событий](../events/reference.md) |
+
 Ничего не закрыто пометкой по отдельным членам: всё перечисленное выше есть в клиенте своей версии безусловно, а `requireApi(n)` — единственная проверка.
 API 1 — это та часть, у которой пометки нет вообще; члены API 2 помечены `(API 2)` в таблицах той страницы, которая их описывает.
 

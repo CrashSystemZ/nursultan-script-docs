@@ -18,7 +18,7 @@ on<ClientTickEvent> {
 | Метод | Тип | Описание |
 |---|---|---|
 | `keys.isDown(key)` | `boolean` | true, пока клавиша или кнопка мыши зажата; false для `UNKNOWN` |
-| `keys.mouseDown(button)` | `boolean` | true, пока зажата эта кнопка мыши GLFW; false вне 0..7 |
+| `keys.mouseDown(button)` | `boolean` | true, пока зажата кнопка мыши 1..8: 1 левая, 2 средняя, 3 правая (API 11) |
 | `keys.mouseX()` | `float` | x курсора в пикселях фреймбуфера |
 | `keys.mouseY()` | `float` | y курсора в пикселях фреймбуфера |
 | `keys.cursorLocked()` | `boolean` | true, пока курсор захвачен для обзора камерой |
@@ -63,14 +63,15 @@ on<ClientTickEvent> {
 | Метод | Тип | Описание |
 |---|---|---|
 | `KeyMods.NONE` | `int` | 0, без модификаторов |
-| `KeyMods.SHIFT` | `int` | 1, бит shift в GLFW |
-| `KeyMods.CONTROL` | `int` | 2, бит control в GLFW |
-| `KeyMods.ALT` | `int` | 4, бит alt в GLFW |
-| `KeyMods.SUPER` | `int` | 8, бит super/windows в GLFW |
+| `KeyMods.SHIFT` | `int` | 3, биты левого и правого shift (API 11) |
+| `KeyMods.CONTROL` | `int` | 192, биты левого и правого control (API 11) |
+| `KeyMods.ALT` | `int` | 768, биты левого и правого alt (API 11) |
+| `KeyMods.SUPER` | `int` | 3072, биты левого и правого super/windows (API 11) |
 | `KeyMods.has(mods, mod)` | `boolean` | true, когда в `mods` стоит хотя бы один бит `mod` |
 | `KeyMods.of(shift, control, alt)` | `int` | маска из трёх флагов, `SUPER` никогда не ставит |
 
-Бинды хранят только `SHIFT`, `CONTROL` и `ALT`, поэтому `SUPER` в `bind.mods()` не появляется никогда.
+Бинды хранят только `SHIFT`, `CONTROL` и `ALT`, каждый целой двухбитной маской, поэтому `SUPER` в `bind.mods()` не появляется никогда.
+`KeyEvent.mods()` — сырая маска 26.4: по биту на сторону (1 левый shift, 2 правый shift, 64 левый control, …), плюс caps lock 8192 и num lock 4096.
 У модификатора, забинденного сам на себя, свой бит из маски вырезается.
 
 ## Фазы нажатия
@@ -97,7 +98,7 @@ on<ClientTickEvent> {
 
 ### Key
 
-129 констант, в порядке объявления:
+128 констант, в порядке объявления:
 
 | Константа | Описание |
 |---|---|
@@ -115,7 +116,7 @@ on<ClientTickEvent> {
 | `PAGE_UP`, `PAGE_DOWN`, `HOME`, `END` | подписи `PgUp`, `PgDn`, `Home`, `End` |
 | `CAPS_LOCK`, `SCROLL_LOCK`, `NUM_LOCK` | клавиши-замки, подписи `Caps`, `Scroll`, `Num` |
 | `PRINT_SCREEN`, `PAUSE` | подписи `Print`, `Pause` |
-| `F1` … `F25` | функциональные клавиши, подписи `F1` … `F25` |
+| `F1` … `F24` | функциональные клавиши, подписи `F1` … `F24` |
 | `KP_0` … `KP_9` | цифры нумпада, подписи `Num 0` … `Num 9` |
 | `KP_DECIMAL`, `KP_DIVIDE`, `KP_MULTIPLY`, `KP_SUBTRACT`, `KP_ADD`, `KP_ENTER`, `KP_EQUAL` | клавиши нумпада, подписи `Num .` `Num /` `Num *` `Num -` `Num +` `Num Enter` `Num =` |
 | `LEFT_SHIFT`, `LEFT_CONTROL`, `LEFT_ALT`, `LEFT_SUPER` | левые модификаторы, подписи `Shift`, `Ctrl`, `Alt`, `Win` |

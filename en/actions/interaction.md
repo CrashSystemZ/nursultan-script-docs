@@ -16,9 +16,9 @@ on<ClientTickEvent> {
 
 | Method | Type | Description |
 |---|---|---|
-| `interaction.attack(target)` | `void` | attacks the entity and swings the main hand (main thread only) (throws `ScriptStateException` when the target is not alive) |
+| `interaction.attack(target)` | `void` | attacks the entity, then does `swing()` (API 11) (main thread only) (throws `ScriptStateException` when the target is not alive) |
 | `interaction.attackCrosshair()` | `void` | vanilla attack on whatever the crosshair hits (main thread only) |
-| `interaction.swing(hand)` | `void` | plays the swing animation and sends the swing packet (main thread only) |
+| `interaction.swing()` | `void` | main-hand attack swing plus the punch packet, as a vanilla miss-click (API 11) (main thread only) |
 
 `Hand` constants are on [Inventory and items](../game/inventory.md#hands).
 

@@ -90,7 +90,7 @@ No read returns null: an absent stack comes back as an item whose `empty()` is t
 | `inventory.shiftClick(slot)` | `void` | queues a QUICK_MOVE click (main thread only) |
 | `inventory.swap(slot, hotbarSlot)` | `void` | queues a SWAP into that hotbar slot (main thread only) (throws ScriptException when hotbarSlot is not a hotbar slot) |
 | `inventory.drop(slot, wholeStack)` | `void` | queues a THROW, button 1 for the whole stack (main thread only) |
-| `inventory.dropHeld(wholeStack)` | `void` | drops the selected hotbar stack directly (main thread only) |
+| `inventory.dropHeld(wholeStack)` | `void` | drops the selected hotbar stack like the drop key, swings when something dropped (API 11) (main thread only) |
 | `inventory.batch(actions)` | `void` | enqueues the collected actions as one move sequence (main thread only) |
 | `inventory.busy()` | `boolean` | the client inventory-move queue is non-empty |
 

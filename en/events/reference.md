@@ -268,7 +268,7 @@ Cancelling makes the interaction pass, so no item-use packet is sent.
 | Method | Type | Description |
 |---|---|---|
 | `key()` | [`Key`](../actions/keys.md) | pressed key or mouse button, `Key.UNKNOWN` when unmapped |
-| `mods()` | `int` | GLFW modifier bitmask, 0 for synthetic events |
+| `mods()` | `int` | raw 26.4 modifier bitmask, 0 for synthetic events (API 11) |
 | `action()` | [`KeyAction`](../actions/keys.md) | PRESS, RELEASE or REPEAT |
 | `mouse()` | `boolean` | true for mouse buttons |
 | `pressed()` | `boolean` | true when the action is PRESS |
@@ -283,7 +283,6 @@ Cancelling keeps the key out of MC keybinds and screens.
 |---|---|---|
 | `codePoint()` | `int` | Unicode code point of the typed character |
 | `character()` | `String` | the code point as a string, 1 or 2 chars |
-| `mods()` | `int` | GLFW modifier bitmask active while typing |
 
 ### MouseScrollEvent
 
@@ -409,7 +408,7 @@ Runs on the calling thread. For both events only packets the client can decode r
 | `RenderCrosshairEvent` | yes | the vanilla crosshair is about to be drawn (API 2) |
 | `RenderItemEvent` | yes | before the first-person swing transform is applied |
 | `BlockOutlineEvent` | yes | before the targeted block outline is drawn |
-| `SwingSpeedEvent` | no | the game asks how long a hand swing lasts |
+| `SwingSpeedEvent` | no | a hand swing starts and the game asks how long it lasts |
 
 ### Render2DEvent
 
@@ -428,7 +427,7 @@ Runs on the calling thread. For both events only packets the client can decode r
 | `tickDelta()` | `float` | partial tick progress, 0..1 |
 | `camera()` | [`Vec`](../game/math.md) | camera world position in blocks, the origin world draws use |
 | `viewMatrix()` | `float[]` | 16 floats, column-major, cloned per call (API 2) |
-| `projectionMatrix()` | `float[]` | 16 floats, column-major, cloned per call (API 2) |
+| `projectionMatrix()` | `float[]` | 16 floats, column-major, reversed-Z: near depth 1, far 0, cloned per call (API 2) |
 
 Both render events ignore `EventOptions` and are skipped when nothing is subscribed; `Render3DEvent` also needs a loaded world.
 
@@ -501,10 +500,10 @@ Fires only while an outline with a non-empty shape exists, and before both rende
 
 | Method | Type | Description |
 |---|---|---|
-| `durationTicks()` | `int` | hand-swing animation length in ticks, vanilla base 6 |
+| `durationTicks()` | `int` | length of the swing being started in ticks, item swing animation (6 by default) after haste and mining fatigue (API 11) |
 | `durationTicks(value)` | `void` | overrides the duration; returned to the game, not clamped |
 
-Local player only; swing progress divides by this value.
+Local player only; fires once when a swing starts, and that swing keeps the value to its end.
 
 ## Modules
 

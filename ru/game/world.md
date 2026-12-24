@@ -19,7 +19,8 @@ on<ClientTickEvent> {
 |---|---|---|
 | `world.dimension()` | `String` | ключ измерения, например `minecraft:overworld` |
 | `world.timeTicks()` | `long` | общий возраст мира в тиках |
-| `world.dayTimeTicks()` | `long` | время суток в тиках, длина цикла 24000 |
+| `world.overworldClockTicks()` | `long` | всего тиков на часах мира `minecraft:overworld`, 0 если таких часов нет (API 11) |
+| `world.defaultClockTicks()` | `long` | всего тиков на часах измерения по умолчанию, 0 если их нет (API 11) |
 | `world.raining()` | `boolean` | в этом мире идёт дождь |
 | `world.thundering()` | `boolean` | в этом мире идёт гроза |
 | `world.rainGradient()` | `float` | сила дождя 0..1 |
@@ -53,7 +54,6 @@ on<ClientTickEvent> {
 | `block.solid()` | `boolean` | состояние твёрдое |
 | `block.liquid()` | `boolean` | состояние — жидкий блок |
 | `block.opaque()` | `boolean` | состояние непрозрачное |
-| `block.blocksMovement()` | `boolean` | состояние блокирует движение |
 | `block.replaceable()` | `boolean` | на место этого состояния можно поставить блок |
 | `block.fullCube()` | `boolean` | состояние — полный куб на этой позиции |
 | `block.hasCollision()` | `boolean` | форма коллизии на этой позиции не пустая |
@@ -70,7 +70,7 @@ on<ClientTickEvent> {
 | `block.toolRequired()` | `boolean` | для дропа нужен подходящий инструмент |
 | `block.burnable()` | `boolean` | состояние горючее |
 | `block.randomTicks()` | `boolean` | состояние получает случайные тики |
-| `block.pistonBehavior()` | `String` | строчными: normal, destroy, block, ignore, push_only |
+| `block.pistonBehavior()` | `String` | строчными: push_pull, push, popped, immoveable, ignore_entity (API 11) |
 | `block.mapColor()` | `int` | цвет на карте как ARGB, альфа принудительно 0xFF |
 
 ## Свойства и теги

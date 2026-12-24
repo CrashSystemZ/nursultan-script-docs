@@ -42,7 +42,7 @@ claude mcp add --transport http nursultan http://127.0.0.1:PORT/mcp/TOKEN
 | `script_disable` | `id` | выключает скрипт; `enabled` |
 | `script_settings` | `id` | `id`, `name`, `enabled`, `status`, `bind` и все настройки |
 | `script_setting_set` | `id`, `key`, `value` | пишет одну настройку; `kind` плюс весь список `settings` |
-| `script_bind_set` | `id`, `key` (`UNKNOWN` снимает бинд), `mods` (маска GLFW, 0 если не передан) | перевешивает бинд; новый `bind` |
+| `script_bind_set` | `id`, `key` (`UNKNOWN` снимает бинд), `mods` (маска `KeyMods`, 0 если не передан) | перевешивает бинд; новый `bind` |
 | `console_tail` | `sinceId` (без него — весь буфер), `limit` (по умолчанию 200, не больше буфера в 1000 строк) | `lines` из `id`, `time`, `level` (`INFO`/`WARN`/`ERROR`), `text`, плюс `lastId`, `revision`, `dropped` |
 | `game_state` | — | `inGame`, `singleplayer`, `server`, а в мире ещё `dimension`, `x`, `y`, `z`, `username` |
 
@@ -67,7 +67,7 @@ claude mcp add --transport http nursultan http://127.0.0.1:PORT/mcp/TOKEN
 | `colorPicker` | целое ARGB |
 | `selectable` | `name` одного варианта, регистр не важен |
 | `combo` | массив имён вариантов; всё, чего в нём нет, снимается |
-| `hotkey` | `"G"` или `{"key": "G", "mods": 2}`; `mods` — битовая маска GLFW |
+| `hotkey` | `"G"` или `{"key": "G", "mods": 192}`; `mods` — битовая маска `KeyMods` |
 | `button` | что угодно; отправка нажимает кнопку |
 | `group` | ничего — у группы нет значения, запись падает |
 

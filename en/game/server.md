@@ -97,8 +97,8 @@ The sidebar objective is the team-colour slot matching your own team colour, fal
 | `team.displayName()` | `Text` | styled team display name |
 | `team.prefix()` | `Text` | styled prefix prepended to member names |
 | `team.suffix()` | `Text` | styled suffix appended to member names |
-| `team.color()` | `String` | formatting colour name, e.g. `red`, `aqua` |
-| `team.colorRgb()` | `int` | ARGB with 0xFF alpha, -1 when the colour has no RGB |
+| `team.color()` | `String?` | team colour name, e.g. `red`, `aqua`; null when the team has no colour (API 11) |
+| `team.colorRgb()` | `Integer?` | ARGB with 0xFF alpha, null when the team has no colour (API 11) |
 | `team.members()` | `List<String>` | member score-holder names, immutable copy |
 | `team.friendlyFire()` | `boolean` | vanilla friendly-fire flag |
 | `team.showFriendlyInvisibles()` | `boolean` | vanilla see-friendly-invisibles flag |

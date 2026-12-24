@@ -97,8 +97,8 @@ on<ClientTickEvent> {
 | `team.displayName()` | `Text` | оформленное отображаемое имя команды |
 | `team.prefix()` | `Text` | оформленный префикс перед именами участников |
 | `team.suffix()` | `Text` | оформленный суффикс после имён участников |
-| `team.color()` | `String` | имя цвета форматирования, например `red`, `aqua` |
-| `team.colorRgb()` | `int` | ARGB с альфой 0xFF, -1 когда у цвета нет RGB |
+| `team.color()` | `String?` | имя цвета команды, например `red`, `aqua`; null, если у команды нет цвета (API 11) |
+| `team.colorRgb()` | `Integer?` | ARGB с альфой 0xFF, null, если у команды нет цвета (API 11) |
 | `team.members()` | `List<String>` | имена участников, неизменяемая копия |
 | `team.friendlyFire()` | `boolean` | ванильный флаг урона по своим |
 | `team.showFriendlyInvisibles()` | `boolean` | ванильный флаг видимости невидимых союзников |

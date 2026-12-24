@@ -171,6 +171,41 @@ Packet records follow the Minecraft version, not this number — see [Packets](.
 | `EntityModel` | [World and blocks](../game/world.md) |
 | `ModelCuboid` | [World and blocks](../game/world.md) |
 
+### API 11
+
+API 11 follows Minecraft 26.4: members whose vanilla counterpart was removed are gone, the rest behave as 26.4 does.
+
+| Added in 11 | Documented on |
+|---|---|
+| `world.overworldClockTicks()` | [World and blocks](../game/world.md) |
+| `world.defaultClockTicks()` | [World and blocks](../game/world.md) |
+| `living.swingHand()` | [Entities and filters](../game/entities.md) |
+| `living.swingAnimation()` | [Entities and filters](../game/entities.md) |
+| `living.swingDurationTicks()` | [Entities and filters](../game/entities.md) |
+
+| Removed or changed in 11 | Documented on |
+|---|---|
+| `world.dayTimeTicks()` removed, use `world.overworldClockTicks()` | [World and blocks](../game/world.md) |
+| `block.blocksMovement()` removed, vanilla uses block tags instead: `block.hasTag(tagId)` | [World and blocks](../game/world.md) |
+| `block.pistonBehavior()` returns the 26.4 names | [World and blocks](../game/world.md) |
+| `interaction.swing(hand)` replaced by `interaction.swing()` | [Interaction](../actions/interaction.md) |
+| `interaction.attack(target)` swings like a vanilla attack and sends the punch packet | [Interaction](../actions/interaction.md) |
+| `inventory.dropHeld(wholeStack)` goes through the vanilla drop key path | [Inventory and items](../game/inventory.md) |
+| `living.swingTicks()` counts from 0 at swing start | [Entities and filters](../game/entities.md) |
+| `living.dead()` is also true once the entity has died | [Entities and filters](../game/entities.md) |
+| `entity.teamColor()` returns `Integer?`, null instead of -1 | [Entities and filters](../game/entities.md) |
+| `team.color()` returns null instead of `reset` for a team without colour | [Server, scoreboard, tab list](../game/server.md) |
+| `team.colorRgb()` returns `Integer?`, null instead of -1 | [Server, scoreboard, tab list](../game/server.md) |
+| `CharEvent.mods()` removed | [Event list](../events/reference.md) |
+| `SwingSpeedEvent` fires once per swing start | [Event list](../events/reference.md) |
+| `KeyMods.SHIFT`, `CONTROL`, `ALT`, `SUPER` are the 26.4 masks 3, 192, 768, 3072 | [Keys and binds](../actions/keys.md) |
+| `KeyEvent.mods()`, `bind.mods()`, `hotkey.mods()` carry 26.4 modifier masks | [Keys and binds](../actions/keys.md) |
+| `keys.mouseDown(button)` takes 26.4 buttons 1..8: 1 left, 2 middle, 3 right | [Keys and binds](../actions/keys.md) |
+| `Key.F25` removed, 26.4 has no F25 | [Keys and binds](../actions/keys.md) |
+| `texture.glId()` removed, 26.4 has no GL ids on Vulkan; `ready()` is true once uploaded | [2D render](../ui/render-2d.md#textures) |
+| `user.avatarTextureId()` removed; `user.avatar()` is null when there is no avatar | [Your account](user.md) |
+| `Render3DEvent.projectionMatrix()` is reversed-Z: near depth 1, far 0 | [Event list](../events/reference.md) |
+
 Nothing is gated per member: every addition above is present unconditionally in a client of that version, and `requireApi(n)` is the only check that exists.
 API 1 is the surface that carries no marker at all; API 2 members are marked `(API 2)` in the tables of the page that documents them.
 

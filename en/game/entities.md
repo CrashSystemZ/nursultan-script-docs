@@ -96,7 +96,7 @@ on<ClientTickEvent> {
 | Method | Type | Description |
 |---|---|---|
 | `entity.team()` | `String?` | scoreboard team name, null when in no team |
-| `entity.teamColor()` | `int` | opaque ARGB team colour, -1 without team or colour |
+| `entity.teamColor()` | `Integer?` | opaque ARGB team colour, null without team or colour (API 11) |
 | `entity.isFriend()` | `boolean` | name is in the client friend list |
 | `entity.isParty()` | `boolean` | name is a party member |
 | `entity.isAlly()` | `boolean` | friend, party or NoFriendDamage teammate; always false while NoFriendDamage is off |
@@ -128,7 +128,7 @@ The flag outlives the script being switched off — [`world.unhideEntities()`](w
 | `living.absorption()` | `float` | absorption (yellow) hearts |
 | `living.armorPoints()` | `int` | armor points, 0..20 |
 | `living.bypassedHealth()` | `float` | scoreboard health while BypassHealth is on, else `health()` |
-| `living.dead()` | `boolean` | health is at or below zero |
+| `living.dead()` | `boolean` | health is at or below zero, or the entity has died (API 11) |
 | `living.deathTicks()` | `int` | ticks since death, 0 while alive |
 | `living.hurtTicks()` | `int` | remaining hurt-animation ticks |
 | `living.bodyYaw()` | `float` | body yaw in degrees |
@@ -138,8 +138,11 @@ The flag outlives the script being switched off — [`world.unhideEntities()`](w
 | `living.activeItem()` | `Item?` | stack being used, null when none |
 | `living.itemUseTicks()` | `int` | ticks the current item has been used for |
 | `living.itemUseTicksLeft()` | `int` | ticks left before the use completes |
-| `living.swinging()` | `boolean` | hand-swing animation is running (API 2) |
-| `living.swingTicks()` | `int` | current hand-swing animation tick (API 2) |
+| `living.swinging()` | `boolean` | a swing is running (API 2) |
+| `living.swingTicks()` | `int` | ticks into the running swing, from 0 (API 11) |
+| `living.swingHand()` | `Hand?` | hand of the running swing, null when not swinging (API 11) |
+| `living.swingAnimation()` | `String?` | animation of the running swing: none, whack, stab; null when not swinging (API 11) |
+| `living.swingDurationTicks()` | `int` | length of the running swing in ticks, 0 when not swinging (API 11) |
 | `living.baby()` | `boolean` | entity is a baby |
 | `living.scale()` | `float` | scale multiplier, 1.0 by default |
 | `living.climbing()` | `boolean` | on a climbable block |

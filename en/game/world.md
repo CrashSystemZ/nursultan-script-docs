@@ -19,7 +19,8 @@ on<ClientTickEvent> {
 |---|---|---|
 | `world.dimension()` | `String` | dimension registry key, e.g. `minecraft:overworld` |
 | `world.timeTicks()` | `long` | total world age in ticks |
-| `world.dayTimeTicks()` | `long` | time of day in ticks, cycle length 24000 |
+| `world.overworldClockTicks()` | `long` | total ticks of the `minecraft:overworld` world clock, 0 when the clock is missing (API 11) |
+| `world.defaultClockTicks()` | `long` | total ticks of this dimension's default clock, 0 when it has none (API 11) |
 | `world.raining()` | `boolean` | rain active in this world |
 | `world.thundering()` | `boolean` | thunderstorm active in this world |
 | `world.rainGradient()` | `float` | rain strength 0..1 |
@@ -53,7 +54,6 @@ on<ClientTickEvent> {
 | `block.solid()` | `boolean` | state is solid |
 | `block.liquid()` | `boolean` | state is a liquid block |
 | `block.opaque()` | `boolean` | state is opaque |
-| `block.blocksMovement()` | `boolean` | state blocks movement |
 | `block.replaceable()` | `boolean` | a placed block can replace this state |
 | `block.fullCube()` | `boolean` | state is a full cube at this position |
 | `block.hasCollision()` | `boolean` | collision shape at this position is non-empty |
@@ -70,7 +70,7 @@ on<ClientTickEvent> {
 | `block.toolRequired()` | `boolean` | correct tool required for drops |
 | `block.burnable()` | `boolean` | state is burnable |
 | `block.randomTicks()` | `boolean` | state receives random ticks |
-| `block.pistonBehavior()` | `String` | lowercase: normal, destroy, block, ignore, push_only |
+| `block.pistonBehavior()` | `String` | lowercase: push_pull, push, popped, immoveable, ignore_entity (API 11) |
 | `block.mapColor()` | `int` | map colour as ARGB, alpha forced to 0xFF |
 
 ## Properties and tags

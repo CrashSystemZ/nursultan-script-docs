@@ -74,6 +74,7 @@ on<Render2DEvent> { e ->
 | `r.textShadow(text, x, y, sizePx, argb, shadowArgb, font, weight)` | `void` | названное семейство с этой насыщенностью (API 2) |
 
 `y` — это верх строки, базовая линия лежит на `y + textAscent(...)`. Неизвестное семейство откатывается на `inter`, а null или пустая строка пропускается.
+Глиф, который шрифт ещё не растеризовал, в этом кадре пропускается и появляется через несколько кадров.
 
 ## Метрики текста
 
@@ -138,7 +139,7 @@ on<Render2DEvent> { e ->
 | Метод | Тип | Описание |
 |---|---|---|
 | `r.texture(identifier, x, y, width, height)` | `void` | идентификатор ресурса Minecraft, UV целиком 0..1, кривой игнорируется |
-| `r.texture(texture, x, y, width, height)` | `void` | UV целиком 0..1, пропускается, пока GL-идентификатор равен 0 |
+| `r.texture(texture, x, y, width, height)` | `void` | UV целиком 0..1, пропускается, пока `ready()` равен false |
 | `r.texture(texture, x, y, width, height, u0, v0, u1, v1)` | `void` | явный прямоугольник UV 0..1, u0/v0 — левый верхний угол, v растёт вниз |
 | `r.image(fileInAssetsFolder, x, y, width, height)` | `void` | PNG из `scripts/assets`, декодируется и заливается один раз |
 | `texture(identifier)` | `Texture?` | ссылка на игровую текстуру, null при кривом или пустом идентификаторе |
@@ -148,8 +149,7 @@ on<Render2DEvent> { e ->
 | `client.textures().image(fileInAssetsFolder)` | `Texture?` | то, что зовёт `image(file)`, заливается при первой отрисовке |
 | `client.textures().image(name, png)` | `Texture?` | то, что зовёт `image(name, bytes)`, освобождается при выгрузке скрипта (API 2) |
 | `handle.name()` | `String` | строка идентификатора ресурса или имя картинки |
-| `handle.glId()` | `int` | идентификатор текстуры OpenGL, 0 вне главного потока клиента и до заливки |
-| `handle.ready()` | `boolean` | true, когда `glId()` не равен 0 |
+| `handle.ready()` | `boolean` | true после заливки, false вне главного потока клиента |
 | `handle.width()` | `int` | ширина мип-уровня 0 в пикселях, 0 вне главного потока или если недоступна |
 | `handle.height()` | `int` | высота мип-уровня 0 в пикселях, 0 вне главного потока или если недоступна |
 
@@ -223,8 +223,8 @@ on<Render2DEvent> { e ->
 | `theme.hudShadow()` | `int` | тень элемента HUD (API 8) |
 | `theme.switchOffBg()` | `int` | заливка выключенного переключателя, белый с альфой 8% (API 8) |
 | `theme.switchOffThumb()` | `int` | кружок выключенного переключателя, белый с альфой 48% (API 8) |
-| `theme.menuScale()` | `float` | настройка масштаба меню: 1, 1.25, 1.5 или 2 (API 8) |
-| `theme.hudScale()` | `float` | настройка масштаба HUD: 1, 1.25, 1.5 или 2 (API 8) |
+| `theme.menuScale()` | `float` | итоговый масштаб меню: выбранные 1, 1.25, 1.5 или 2, умноженные на масштаб дисплея, если включено «Учитывать DPI» (API 8) |
+| `theme.hudScale()` | `float` | итоговый масштаб HUD: выбранные 1, 1.25, 1.5 или 2, умноженные на масштаб дисплея, если включено «Учитывать DPI» (API 8) |
 
 ## Точка мира на экране
 

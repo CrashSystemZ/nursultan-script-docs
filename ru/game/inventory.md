@@ -90,7 +90,7 @@ on<PrePlayerTickEvent> {
 | `inventory.shiftClick(slot)` | `void` | ставит в очередь клик QUICK_MOVE (только главный поток) |
 | `inventory.swap(slot, hotbarSlot)` | `void` | ставит в очередь SWAP в этот слот хотбара (только главный поток) (бросает ScriptException если hotbarSlot не слот хотбара) |
 | `inventory.drop(slot, wholeStack)` | `void` | ставит в очередь THROW, кнопка 1 для всего стака (только главный поток) |
-| `inventory.dropHeld(wholeStack)` | `void` | выбрасывает выбранный стак хотбара напрямую (только главный поток) |
+| `inventory.dropHeld(wholeStack)` | `void` | выбрасывает выбранный стак хотбара как клавиша выброса, машет рукой, если что-то выпало (API 11) (только главный поток) |
 | `inventory.batch(actions)` | `void` | ставит собранные действия одной последовательностью (только главный поток) |
 | `inventory.busy()` | `boolean` | очередь перекладывания клиента не пуста |
 

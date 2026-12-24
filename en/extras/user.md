@@ -27,10 +27,9 @@ All three are read from the launcher arguments at startup and stay fixed for the
 
 | Method | Type | Description |
 |---|---|---|
-| `user.avatar()` | `Texture?` | avatar texture handle, null when `avatarTextureId()` is 0 (API 2) |
-| `user.avatarTextureId()` | `int` | OpenGL texture id of the avatar, 0 when there is none (API 2) |
+| `user.avatar()` | `Texture?` | avatar texture handle, null when there is no avatar (API 2) |
 
-On the handle, `glId()` returns 0 off the client thread and `width()`/`height()` are the size the launcher supplied, whatever it was. `Texture` itself is documented on [2D render](../ui/render-2d.md#textures).
+On the handle, `ready()` is false off the client thread and `width()`/`height()` are the size the launcher supplied, whatever it was. `Texture` itself is documented on [2D render](../ui/render-2d.md#textures).
 
 ## Discord
 
