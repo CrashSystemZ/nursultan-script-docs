@@ -28,11 +28,15 @@ Death screen message.
 | Component | Type | Description |
 |---|---|---|
 | `playerId()` | `int` | dead player entity network id |
-| `message()` | `String` | plain-text death message |
+| `message()` | `Text` | death message (API 11) |
 
 ## S2CEndCombatPacket
 
-Combat tracker leaves combat. No components.
+Combat tracker leaves combat.
+
+| Component | Type | Description |
+|---|---|---|
+| `duration()` | `int` | combat length in ticks (API 11) |
 
 ## S2CEnterCombatPacket
 
@@ -48,12 +52,12 @@ Entities removed from the client world.
 
 ## S2CEntityAnimationPacket
 
-Entity animation trigger.
+Entity animation trigger. Arm swings come as `S2CSwingAnimationPacket`.
 
 | Component | Type | Description |
 |---|---|---|
 | `entityId()` | `int` | animating entity network id |
-| `animationId()` | `int` | 0 swing main hand, 2 wake up, 3 swing off hand, 4 crit, 5 enchanted hit |
+| `animationId()` | `int` | 0 wake up, 1 critical-hit particles, 2 enchanted-hit particles (API 11) |
 
 ## S2CEntityAttachPacket
 
@@ -62,7 +66,7 @@ Leash attached or detached.
 | Component | Type | Description |
 |---|---|---|
 | `attachedEntityId()` | `int` | leashed entity network id |
-| `holdingEntityId()` | `int` | holder entity network id, -1 detaches |
+| `holdingEntityId()` | `int` | holder entity network id, 0 detaches (API 11) |
 
 ## S2CEntityAttributesPacket
 
@@ -87,17 +91,18 @@ Attribute base values and modifiers for one entity.
 |---|---|---|
 | `id()` | `String` | modifier id with namespace |
 | `value()` | `double` | modifier amount |
-| `operation()` | `String` | lowercased vanilla operation, e.g. `add_value`, `add_multiplied_base` |
+| `operation()` | `AttributeModifierOperation?` | how the amount applies — [Packet enums](enums.md) (API 11) |
 
 ## S2CEntityDamagePacket
 
-Damage taken by an entity. The damage type and the amount are not exposed.
+Damage taken by an entity. The amount is not on the wire.
 
 | Component | Type | Description |
 |---|---|---|
 | `entityId()` | `int` | damaged entity network id |
-| `sourceCauseId()` | `int` | attacker entity network id, 0 when none |
-| `sourceDirectId()` | `int` | direct source network id, projectile included, 0 when none |
+| `sourceType()` | `String` | damage type id with namespace (API 11) |
+| `sourceCauseId()` | `int` | attacker entity network id, -1 when none (API 11) |
+| `sourceDirectId()` | `int` | direct source network id, projectile included, -1 when none (API 11) |
 | `sourceX()` | `Double?` | damage source world x, null for most sources |
 | `sourceY()` | `Double?` | damage source world y, null for most sources |
 | `sourceZ()` | `Double?` | damage source world z, null for most sources |
@@ -115,9 +120,10 @@ Equipment slot contents for one entity.
 
 | Component | Type | Description |
 |---|---|---|
-| `slot()` | `String` | vanilla slot name: `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, `body`, `saddle` |
+| `slot()` | `EquipmentSlot?` | equipment slot — [Packet enums](enums.md) (API 11) |
 | `item()` | `String` | item id with namespace, `minecraft:air` when empty |
 | `count()` | `int` | stack size |
+| `components()` | `String` | SNBT of the stack's component patch, `!id` keys for removed defaults, `{}` when none (API 11) |
 
 ## S2CEntityMoveRelativePacket
 
@@ -126,9 +132,7 @@ Relative entity move without rotation.
 | Component | Type | Description |
 |---|---|---|
 | `entityId()` | `int` | entity network id |
-| `deltaX()` | `short` | x delta in 1/4096 block units |
-| `deltaY()` | `short` | y delta in 1/4096 block units |
-| `deltaZ()` | `short` | z delta in 1/4096 block units |
+| `delta()` | `VecDelta` | position change, linear or stepped — [VecDelta](#vecdelta) (API 11) |
 | `onGround()` | `boolean` | entity on ground flag |
 
 ## S2CEntityPassengersSetPacket
@@ -165,12 +169,7 @@ Periodic absolute position resync for one entity.
 | Component | Type | Description |
 |---|---|---|
 | `id()` | `int` | entity network id |
-| `x()` | `double` | x in blocks |
-| `y()` | `double` | y in blocks |
-| `z()` | `double` | z in blocks |
-| `velX()` | `double` | x velocity in blocks per tick |
-| `velY()` | `double` | y velocity in blocks per tick |
-| `velZ()` | `double` | z velocity in blocks per tick |
+| `position()` | `PositionPath` | target position, linear or stepped — [PositionPath](#positionpath) (API 11) |
 | `yaw()` | `float` | yaw in degrees |
 | `pitch()` | `float` | pitch in degrees |
 | `onGround()` | `boolean` | entity on ground flag |
@@ -182,29 +181,29 @@ Relative entity move plus rotation.
 | Component | Type | Description |
 |---|---|---|
 | `entityId()` | `int` | entity network id |
-| `deltaX()` | `short` | x delta in 1/4096 block units |
-| `deltaY()` | `short` | y delta in 1/4096 block units |
-| `deltaZ()` | `short` | z delta in 1/4096 block units |
+| `delta()` | `VecDelta` | position change, linear or stepped — [VecDelta](#vecdelta) (API 11) |
 | `yaw()` | `float` | yaw in degrees, quantised to 360/256 steps on the wire |
 | `pitch()` | `float` | pitch in degrees, quantised to 360/256 steps on the wire |
 | `onGround()` | `boolean` | entity on ground flag |
 
 ## S2CEntityRotatePacket
 
-Entity rotation only. The entity id is not exposed.
+Entity rotation only.
 
 | Component | Type | Description |
 |---|---|---|
+| `entityId()` | `int` | entity network id (API 11) |
 | `yaw()` | `float` | yaw in degrees, quantised to 360/256 steps on the wire |
 | `pitch()` | `float` | pitch in degrees, quantised to 360/256 steps on the wire |
 | `onGround()` | `boolean` | entity on ground flag |
 
 ## S2CEntitySetHeadYawPacket
 
-Entity head yaw. The entity id is not exposed.
+Entity head yaw.
 
 | Component | Type | Description |
 |---|---|---|
+| `entityId()` | `int` | entity network id (API 11) |
 | `headYaw()` | `float` | head yaw in degrees, quantised to 360/256 steps on the wire |
 
 ## S2CEntitySpawnPacket
@@ -244,10 +243,11 @@ Status effect applied to or refreshed on an entity.
 
 ## S2CEntityStatusPacket
 
-Entity event code: crit particles, death, taming, totem pop. The entity id is not exposed.
+Entity event code: crit particles, death, taming, totem pop.
 
 | Component | Type | Description |
 |---|---|---|
+| `entityId()` | `int` | entity network id (API 11) |
 | `status()` | `byte` | vanilla entity status code |
 
 ## S2CEntityTrackerUpdatePacket
@@ -264,19 +264,22 @@ Tracked data update for one entity.
 | Component | Type | Description |
 |---|---|---|
 | `id()` | `int` | data tracker entry index |
-| `value()` | `String` | `String.valueOf` of the raw object, format follows its type |
+| `serializer()` | `int` | vanilla data serializer network id (API 11) |
+| `value()` | `byte[]` | value as the serializer writes it to the wire (API 11) |
 
 ## S2CEntityValueDebugPacket
 
-Debug entity-value push. The value payload is not exposed.
+Debug entity-value push.
 
 | Component | Type | Description |
 |---|---|---|
 | `entityId()` | `int` | entity network id |
+| `subscription()` | `String` | debug subscription id with namespace (API 11) |
+| `value()` | `byte[]?` | value in the subscription's wire encoding, null removes it (API 11) |
 
 ## S2CEntityVelocityPacket
 
-Entity velocity set: knockback, explosion, fluid push.
+Entity velocity set: knockback, fluid push.
 
 | Component | Type | Description |
 |---|---|---|
@@ -292,8 +295,8 @@ Experience bar, level and total points.
 | Component | Type | Description |
 |---|---|---|
 | `barProgress()` | `float` | bar fill, 0..1 |
-| `experienceLevel()` | `int` | current level |
-| `experience()` | `int` | total experience points |
+| `experienceLevel()` | `int` | current level (API 11) |
+| `experience()` | `int` | total experience points (API 11) |
 
 ## S2CHealthUpdatePacket
 
@@ -317,19 +320,39 @@ Item flying towards the entity that collected it.
 
 ## S2CLookAtPacket
 
-Server forces the player to face a target. The target itself is not exposed.
+Server forces the player to face a point or an entity.
 
 | Component | Type | Description |
 |---|---|---|
 | `selfAnchor()` | `EntityAnchor?` | FEET or EYES anchor on the player, null when unmapped — [Packet enums](enums.md) |
+| `x()` | `double` | target x in blocks (API 11) |
+| `y()` | `double` | target y in blocks (API 11) |
+| `z()` | `double` | target z in blocks (API 11) |
+| `entityId()` | `Integer?` | target entity network id, null when aiming at a point (API 11) |
+| `targetAnchor()` | `EntityAnchor?` | anchor on the target entity, null when aiming at a point (API 11) |
 
 ## S2CMoveMinecartAlongTrackPacket
 
-Minecart rail movement. The step list is not exposed.
+Minecart rail movement.
 
 | Component | Type | Description |
 |---|---|---|
 | `entityId()` | `int` | minecart entity network id |
+| `lerpSteps()` | `List<MinecartStep>` | interpolation steps along the rails (API 11) |
+
+### S2CMoveMinecartAlongTrackPacket.MinecartStep
+
+| Component | Type | Description |
+|---|---|---|
+| `x()` | `double` | step x in blocks (API 11) |
+| `y()` | `double` | step y in blocks (API 11) |
+| `z()` | `double` | step z in blocks (API 11) |
+| `velX()` | `double` | x velocity in blocks per tick (API 11) |
+| `velY()` | `double` | y velocity in blocks per tick (API 11) |
+| `velZ()` | `double` | z velocity in blocks per tick (API 11) |
+| `yaw()` | `float` | yaw in degrees, quantised to 360/256 steps on the wire (API 11) |
+| `pitch()` | `float` | pitch in degrees, quantised to 360/256 steps on the wire (API 11) |
+| `weight()` | `float` | relative share of the interpolation time (API 11) |
 
 ## S2CPlayerAbilitiesPacket
 
@@ -362,10 +385,12 @@ Server teleport of the local player, answered with `C2STeleportConfirmPacket`.
 | `x()` | `double` | target x in blocks |
 | `y()` | `double` | target y in blocks, feet level |
 | `z()` | `double` | target z in blocks |
+| `velX()` | `double` | x velocity in blocks per tick (API 11) |
+| `velY()` | `double` | y velocity in blocks per tick (API 11) |
+| `velZ()` | `double` | z velocity in blocks per tick (API 11) |
 | `yaw()` | `float` | target yaw in degrees |
 | `pitch()` | `float` | target pitch in degrees |
-
-The relative-flag set is not exposed, so any of the six values may be a delta on the current one.
+| `relatives()` | `List<PositionFlag>` | fields that are deltas on the current values — [Packet enums](enums.md) (API 11) |
 
 ## S2CPlayerRespawnPacket
 
@@ -373,15 +398,8 @@ Local player respawn or dimension change.
 
 | Component | Type | Description |
 |---|---|---|
-| `dimension()` | `String` | dimension id with namespace |
-| `seed()` | `long` | hashed world seed for biome-dependent client effects |
-| `gameMode()` | `GameMode?` | new game mode, null when unmapped — [Entities and filters](../../game/entities.md) |
-| `lastGameMode()` | `GameMode?` | previous game mode, null when unmapped |
-| `isDebug()` | `boolean` | debug world type |
-| `isFlat()` | `boolean` | superflat world type |
-| `portalCooldown()` | `int` | remaining portal cooldown in ticks |
-| `seaLevel()` | `int` | dimension sea level in blocks |
-| `flag()` | `byte` | bit 1 keeps attributes, bit 2 keeps tracked data |
+| `spawnInfo()` | `CommonPlayerSpawnInfo` | dimension, game modes, death location — [CommonPlayerSpawnInfo](s2c-world.md#commonplayerspawninfo) (API 11) |
+| `flag()` | `byte` | bit 1 keeps attribute modifiers, bit 2 keeps tracked data |
 
 ## S2CPlayerRotationPacket
 
@@ -418,11 +436,12 @@ Acceleration power of a fireball-type projectile.
 
 ## S2CRemoveEntityStatusEffectPacket
 
-Status effect cleared from an entity. Which effect is not exposed.
+Status effect cleared from an entity.
 
 | Component | Type | Description |
 |---|---|---|
 | `entityId()` | `int` | affected entity network id |
+| `effect()` | `String` | removed effect id with namespace (API 11) |
 
 ## S2CSetCameraEntityPacket
 
@@ -432,9 +451,20 @@ Render camera switched to another entity.
 |---|---|---|
 | `entityId()` | `int` | entity network id to view from |
 
+## S2CSwingAnimationPacket
+
+Arm swing of a living entity. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `entityId()` | `int` | swinging entity network id (API 11) |
+| `hand()` | `Hand?` | swinging hand — [Inventory and items](../../game/inventory.md) (API 11) |
+| `animationType()` | `SwingAnimationType?` | NONE, WHACK or STAB — [Packet enums](enums.md) (API 11) |
+| `animationDuration()` | `int` | swing length in ticks (API 11) |
+
 ## S2CVehicleMovePacket
 
-Server moves the vehicle the player rides. The entity id is not exposed.
+Server moves the vehicle the player rides. The packet carries no entity id.
 
 | Component | Type | Description |
 |---|---|---|
@@ -443,3 +473,68 @@ Server moves the vehicle the player rides. The entity id is not exposed.
 | `z()` | `double` | vehicle z in blocks |
 | `yaw()` | `float` | vehicle yaw in degrees |
 | `pitch()` | `float` | vehicle pitch in degrees |
+
+## PositionPath
+
+Target position of `S2CEntityPositionSyncPacket`, either `Linear` or `Stepped`; a sealed interface. (API 11)
+
+| Method | Type | Description |
+|---|---|---|
+| `endX()` | `double` | final x in blocks (API 11) |
+| `endY()` | `double` | final y in blocks (API 11) |
+| `endZ()` | `double` | final z in blocks (API 11) |
+
+### PositionPath.Linear
+
+| Component | Type | Description |
+|---|---|---|
+| `endX()` | `double` | target x in blocks (API 11) |
+| `endY()` | `double` | target y in blocks (API 11) |
+| `endZ()` | `double` | target z in blocks (API 11) |
+
+### PositionPath.Stepped
+
+| Component | Type | Description |
+|---|---|---|
+| `endX()` | `double` | x of the last step in blocks (API 11) |
+| `endY()` | `double` | y of the last step in blocks (API 11) |
+| `endZ()` | `double` | z of the last step in blocks (API 11) |
+| `steps()` | `List<PositionStep>` | steps in order — [PositionStep](#positionstep) (API 11) |
+
+## PositionStep
+
+One step of a stepped position path. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `x()` | `double` | step x in blocks (API 11) |
+| `y()` | `double` | step y in blocks (API 11) |
+| `z()` | `double` | step z in blocks (API 11) |
+| `tickOffset()` | `int` | tick offset of this step in the path (API 11) |
+
+## VecDelta
+
+Position change of the relative move packets, either `Linear` or `Stepped`; a sealed interface. Deltas are in 1/4096 block units on the entity's last known position. (API 11)
+
+### VecDelta.Linear
+
+| Component | Type | Description |
+|---|---|---|
+| `deltaX()` | `short` | x delta in 1/4096 block units, 0 keeps x (API 11) |
+| `deltaY()` | `short` | y delta in 1/4096 block units, 0 keeps y (API 11) |
+| `deltaZ()` | `short` | z delta in 1/4096 block units, 0 keeps z (API 11) |
+
+### VecDelta.Stepped
+
+| Component | Type | Description |
+|---|---|---|
+| `steps()` | `List<DeltaStep>` | steps in order, each relative to the previous one (API 11) |
+
+### VecDelta.DeltaStep
+
+| Component | Type | Description |
+|---|---|---|
+| `deltaX()` | `short` | x delta in 1/4096 block units (API 11) |
+| `deltaY()` | `short` | y delta in 1/4096 block units (API 11) |
+| `deltaZ()` | `short` | z delta in 1/4096 block units (API 11) |
+| `ticks()` | `int` | tick offset of this step (API 11) |

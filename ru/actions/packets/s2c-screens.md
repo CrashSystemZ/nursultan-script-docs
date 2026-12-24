@@ -1,6 +1,6 @@
 # Пакеты экранов и чата
 
-Записи от сервера про обработчики экранов, инвентари, сделки, книгу рецептов, чат, титры, таблист, табло и служебные сообщения соединения. Все 63 приходят в `PacketReceiveEvent` и не отправляются: текст в них — обычная строка, предмет — id и количество, а поле-перечисление равно `null`, когда у ванильной константы нет одноимённой пары — [Пакеты](../packets.md).
+Записи от сервера про обработчики экранов, инвентари, сделки, книгу рецептов, чат, титры, таблист, табло и служебные сообщения соединения. Все 65, кроме двух записей бандла, приходят в `PacketReceiveEvent` и не отправляются: текст в них — компонент `Text`, предмет — id и количество, а поле-перечисление равно `null`, когда у ванильной константы нет одноимённой пары — [Пакеты](../packets.md).
 
 ```kotlin
 on<PacketReceiveEvent> { e ->
@@ -14,41 +14,89 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CAdvancementUpdatePacket
 
-Синхронизация списка достижений; карты полученного и прогресса, а также данные отображения не раскрыты.
+Синхронизация списка достижений: добавленные, удалённые id и прогресс критериев.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `clearCurrent()` | `boolean` | заменить весь набор достижений, а не дополнить |
+| `added()` | `List<Advancement>` | добавленные или заменённые достижения (API 11) |
 | `toRemove()` | `List<String>` | id удаляемых достижений |
+| `progress()` | `Map<String, Map<String, Long>>` | id достижения → критерий → время получения (API 11) |
 | `showToast()` | `boolean` | показать всплывашку о новых достижениях |
+
+Время в `progress()` — миллисекунды эпохи, null у ещё не полученного критерия.
+
+### S2CAdvancementUpdatePacket.Advancement
+
+Одна запись из `added()` (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `id()` | `String` | id достижения (API 11) |
+| `parent()` | `String?` | id родителя, null у корня (API 11) |
+| `display()` | `Display?` | данные для вкладки, null когда во вкладках не показано (API 11) |
+| `requirements()` | `List<List<String>>` | имена критериев: И из групп ИЛИ (API 11) |
+| `sendsTelemetryEvent()` | `boolean` | получение шлёт событие телеметрии (API 11) |
+| `x()` | `float` | колонка в раскладке вкладки (API 11) |
+| `y()` | `float` | строка в раскладке вкладки (API 11) |
+
+### S2CAdvancementUpdatePacket.Display
+
+`display()` достижения (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `title()` | `Text` | заголовок (API 11) |
+| `description()` | `Text` | описание (API 11) |
+| `iconItem()` | `String` | id предмета-иконки (API 11) |
+| `iconCount()` | `int` | размер стака иконки (API 11) |
+| `iconComponents()` | `String` | SNBT патча компонентов иконки, снятые стандартные — ключи `!id`, без изменений — `{}` (API 11) |
+| `type()` | `AdvancementType?` | рамка: задача, испытание или цель — [Перечисления пакетов](enums.md) (API 11) |
+| `background()` | `String?` | id текстуры фона вкладки, только у корней (API 11) |
+| `showToast()` | `boolean` | получение показывает всплывашку (API 11) |
+| `hidden()` | `boolean` | скрыто, пока не получено (API 11) |
 
 ## S2CBossBarPacket
 
-Боссбар создан, удалён или обновлён; заголовок, заполнение, цвет и стиль не раскрыты.
+Боссбар создан, удалён или обновлён; каждое действие заполняет только свои поля, остальные null.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `uuid()` | `String` | uuid боссбара строкой |
 | `action()` | `BossBarAction?` | какую группу полей меняет пакет |
-
-## S2CBundleDelimiterPacket
-
-Граница бандла пакетов. Полей нет.
+| `name()` | `Text?` | заголовок, при `ADD` и `UPDATE_NAME` (API 11) |
+| `progress()` | `Float?` | заполнение 0..1, при `ADD` и `UPDATE_PROGRESS` (API 11) |
+| `color()` | `BossBarColor?` | цвет полосы, при `ADD` и `UPDATE_STYLE` (API 11) |
+| `overlay()` | `BossBarOverlay?` | деления полосы, при `ADD` и `UPDATE_STYLE` (API 11) |
+| `darkenScreen()` | `Boolean?` | затемняет небо, при `ADD` и `UPDATE_PROPERTIES` (API 11) |
+| `playMusic()` | `Boolean?` | играет музыка босса, при `ADD` и `UPDATE_PROPERTIES` (API 11) |
+| `createWorldFog()` | `Boolean?` | добавляет туман, при `ADD` и `UPDATE_PROPERTIES` (API 11) |
 
 ## S2CBundlePacket
 
-Обёртка бандла; каждый вложенный пакет приходит своим событием. Полей нет.
+Бандл пакетов; приходит один раз перед вложенными пакетами, после него каждый приходит своим событием. Отмена бандла отбрасывает его целиком.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `subPackets()` | `List<S2CPacket>` | вложенные пакеты по порядку, без тех, у кого нет скриптового класса (API 13) |
 
 ## S2CChatMessagePacket
 
-Подписанное сообщение игрока; подписанный текст и данные подписи не раскрыты.
+Подписанное сообщение игрока.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `globalIndex()` | `int` | сквозной номер сообщения на сервере |
 | `sender()` | `String` | uuid отправителя строкой |
 | `index()` | `int` | номер сообщения у этого отправителя |
-| `unsignedContent()` | `String?` | изменённый сервером текст, null когда показан подписанный |
+| `signature()` | `byte[]?` | подпись сообщения 256 байт, null без подписи (API 11) |
+| `content()` | `String` | подписанный текст (API 11) |
+| `timeStamp()` | `long` | время отправки, миллисекунды эпохи (API 11) |
+| `salt()` | `long` | соль подписи (API 11) |
+| `lastSeen()` | `List<PackedMessageSignature>` | последние увиденные сообщения, которые покрывает подпись (API 11) |
+| `unsignedContent()` | `Text?` | изменённый сервером текст, null когда показан подписанный (API 11) |
+| `filterMask()` | `FilterMask` | какие части `content()` отфильтрованы (API 11) |
+| `chatType()` | `BoundChatType` | тип чата и имена для оформления (API 11) |
 
 ## S2CChatSuggestionsPacket
 
@@ -81,18 +129,48 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CCommandSuggestionsPacket
 
-Ответ на запрос автодополнения; подсказки-тултипы не раскрыты.
+Ответ на запрос автодополнения.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `id()` | `int` | id дополнения, совпадает с запросом |
 | `start()` | `int` | начало заменяемого диапазона во вводе |
 | `length()` | `int` | длина заменяемого диапазона |
-| `suggestions()` | `List<String>` | тексты дополнений |
+| `suggestions()` | `List<Entry>` | дополнения в порядке показа (API 11) |
+
+### S2CCommandSuggestionsPacket.Entry
+
+Одно дополнение (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `text()` | `String` | текст дополнения (API 11) |
+| `tooltip()` | `Text?` | подсказка, null когда её нет (API 11) |
 
 ## S2CCommandTreePacket
 
-Дерево команд brigadier; само дерево не раскрыто. Полей нет.
+Дерево команд brigadier плоским списком узлов, как на проводе.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `rootIndex()` | `int` | индекс корня в `nodes()` (API 11) |
+| `nodes()` | `List<Node>` | все узлы, ссылки идут по индексу (API 11) |
+
+### S2CCommandTreePacket.Node
+
+Один узел (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `flags()` | `int` | ванильный байт флагов узла, см. ниже (API 11) |
+| `redirect()` | `int` | индекс цели перенаправления, 0 без флага перенаправления (API 11) |
+| `children()` | `List<Integer>` | индексы дочерних узлов (API 11) |
+| `name()` | `String?` | текст литерала или имя аргумента, null у корня (API 11) |
+| `argumentType()` | `String?` | id типа аргумента, только у аргументов (API 11) |
+| `argumentProperties()` | `String?` | свойства аргумента JSON-объектом, только у аргументов (API 11) |
+| `suggestionType()` | `String?` | id своих подсказок, напр. `minecraft:ask_server` (API 11) |
+
+`flags() & 3` — тип узла: 0 корень, 1 литерал, 2 аргумент. Бит 4 — исполняемый, 8 — есть перенаправление, 16 — свои подсказки, 32 — ограниченный.
 
 ## S2CCommonPingPacket
 
@@ -126,14 +204,16 @@ on<PacketReceiveEvent> { e ->
 | Поле | Тип | Описание |
 |---|---|---|
 | `syncId()` | `int` | sync id обработчика отклонённого запроса |
+| `recipeDisplay()` | `String` | призрачный рецепт для показа, SNBT с `type` (API 11) |
 
 ## S2CCustomPayloadPacket
 
-Сообщение по плагин-каналу; байты нагрузки не раскрыты.
+Сообщение по плагин-каналу, в фазе configuration или play.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `channel()` | `String` | id канала |
+| `data()` | `byte[]` | байты нагрузки после id канала, пусто, если клиент их отбросил (API 11) |
 
 ## S2CCustomReportDetailsPacket
 
@@ -158,7 +238,7 @@ on<PacketReceiveEvent> { e ->
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `reason()` | `String` | причина отключения обычным текстом |
+| `reason()` | `Text` | причина отключения (API 11) |
 
 ## S2CEnterReconfigurationPacket
 
@@ -166,7 +246,12 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CEventDebugPacket
 
-Отладочное событие; полей не раскрыто. Полей нет.
+Отладочное событие.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `subscription()` | `String` | id отладочной подписки (API 11) |
+| `value()` | `byte[]` | значение события в сетевой кодировке подписки (API 11) |
 
 ## S2CGameMessagePacket
 
@@ -174,7 +259,7 @@ on<PacketReceiveEvent> { e ->
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `content()` | `String` | сообщение обычным текстом |
+| `content()` | `Text` | сообщение (API 11) |
 | `overlay()` | `boolean` | рисовать над хотбаром, а не в чате |
 
 ## S2CInventoryPacket
@@ -188,6 +273,7 @@ on<PacketReceiveEvent> { e ->
 | `contents()` | `List<Stack>` | содержимое слотов в порядке слотов |
 | `cursorItem()` | `String` | id предмета на курсоре, `minecraft:air` для пустого |
 | `cursorCount()` | `int` | размер стака на курсоре |
+| `cursorComponents()` | `String` | SNBT патча компонентов стака на курсоре, снятые стандартные — ключи `!id`, без изменений — `{}` (API 11) |
 
 ### S2CInventoryPacket.Stack
 
@@ -197,6 +283,7 @@ on<PacketReceiveEvent> { e ->
 |---|---|---|
 | `item()` | `String` | id предмета, `minecraft:air` для пустого |
 | `count()` | `int` | размер стака |
+| `components()` | `String` | SNBT патча компонентов стака, снятые стандартные — ключи `!id`, без изменений — `{}` (API 11) |
 
 ## S2CKeepAlivePacket
 
@@ -205,6 +292,10 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 | Поле | Тип | Описание |
 |---|---|---|
 | `id()` | `long` | id, который надо вернуть |
+
+## S2CLowDiskSpaceWarningPacket
+
+На сервере кончается место на диске; клиент показывает всплывашку-предупреждение. Полей нет. (API 11)
 
 ## S2CNbtQueryResponsePacket
 
@@ -233,7 +324,7 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 |---|---|---|
 | `syncId()` | `int` | sync id обработчика экрана |
 | `screenHandler()` | `String` | id типа обработчика экрана |
-| `name()` | `String` | заголовок окна обычным текстом |
+| `name()` | `Text` | заголовок окна (API 11) |
 
 ## S2COpenWrittenBookPacket
 
@@ -249,7 +340,7 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `text()` | `String` | сообщение обычным текстом |
+| `text()` | `Text` | сообщение над хотбаром (API 11) |
 
 ## S2CPlayerListHeaderPacket
 
@@ -257,16 +348,44 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `header()` | `String` | шапка обычным текстом |
-| `footer()` | `String` | подвал обычным текстом |
+| `header()` | `Text` | шапка (API 11) |
+| `footer()` | `Text` | подвал (API 11) |
 
 ## S2CPlayerListPacket
 
-Обновление таблиста; сами записи игроков не раскрыты, только какие поля поменялись.
+Обновление таблиста.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `actions()` | `List<PlayerListAction>` | группы полей в пакете, несопоставленные константы выброшены |
+| `entries()` | `List<Entry>` | по записи на каждого обновлённого игрока (API 11) |
+
+### S2CPlayerListPacket.Entry
+
+Один игрок (API 11). С сервера приходят только поля из `actions()`, в остальных ванильные значения по умолчанию.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `profileId()` | `String` | uuid игрока строкой (API 11) |
+| `profile()` | `GameProfile?` | ник и свойства скина, только при `ADD_PLAYER` (API 11) |
+| `listed()` | `boolean` | виден в таблисте, `UPDATE_LISTED` (API 11) |
+| `latency()` | `int` | пинг в мс, `UPDATE_LATENCY` (API 11) |
+| `gameMode()` | `GameMode?` | режим игры, `UPDATE_GAME_MODE` (API 11) |
+| `displayName()` | `Text?` | подмена имени в таблисте, `UPDATE_DISPLAY_NAME` (API 11) |
+| `showHat()` | `boolean` | слой шляпы на скине виден, `UPDATE_HAT` (API 11) |
+| `listOrder()` | `int` | приоритет сортировки в таблисте, `UPDATE_LIST_ORDER` (API 11) |
+| `chatSession()` | `ChatSession?` | сессия подписи чата, `INITIALIZE_CHAT` (API 11) |
+
+### ChatSession
+
+Сессия подписи чата игрока, она же в `C2SPlayerSessionPacket` (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `sessionId()` | `String` | uuid сессии строкой (API 11) |
+| `expiresAt()` | `long` | когда истекает ключ, миллисекунды эпохи (API 11) |
+| `publicKey()` | `byte[]` | публичный ключ в X.509 (API 11) |
+| `keySignature()` | `byte[]` | подпись ключа от Mojang (API 11) |
 
 ## S2CPlayerRemovePacket
 
@@ -276,21 +395,45 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 |---|---|---|
 | `profileIds()` | `List<String>` | uuid убранных игроков строками |
 
+## S2CPostEffectsPacket
+
+Эффекты постобработки на виде игрока. (API 11)
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `postEffects()` | `List<String>` | id эффектов постобработки, пустой список снимает их (API 11) |
+
 ## S2CProfilelessChatMessagePacket
 
 Сообщение без профиля игрока за ним: консоль, вывод команды.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `message()` | `String` | сообщение обычным текстом |
+| `message()` | `Text` | сообщение (API 11) |
+| `chatType()` | `BoundChatType` | тип чата и имена для оформления (API 11) |
 
 ## S2CRecipeBookAddPacket
 
-В книгу рецептов добавлены записи; сами записи не раскрыты.
+В книгу рецептов добавлены записи.
 
 | Поле | Тип | Описание |
 |---|---|---|
+| `entries()` | `List<Entry>` | добавленные рецепты (API 11) |
 | `replace()` | `boolean` | заменить весь набор известных рецептов, а не дополнить |
+
+### S2CRecipeBookAddPacket.Entry
+
+Один рецепт (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `id()` | `int` | сетевой индекс рецепта, как в `S2CRecipeBookRemovePacket` (API 11) |
+| `display()` | `String` | как книга рисует рецепт, SNBT с `type` (API 11) |
+| `group()` | `Integer?` | группа отображения, null без группы (API 11) |
+| `category()` | `String` | id категории книги рецептов (API 11) |
+| `craftingRequirements()` | `List<List<String>>?` | по каждому ингредиенту подходящие id предметов, null когда нет (API 11) |
+| `notification()` | `boolean` | показать всплывашку о новом рецепте (API 11) |
+| `highlight()` | `boolean` | подсветить как новый в книге (API 11) |
 
 ## S2CRecipeBookRemovePacket
 
@@ -302,11 +445,26 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 ## S2CRecipeBookSettingsPacket
 
-Настройки вкладок книги рецептов; полей не раскрыто. Полей нет.
+Настройки книг рецептов по видам.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `craftingOpen()` | `boolean` | книга верстака открыта (API 11) |
+| `craftingFiltering()` | `boolean` | книга верстака показывает только доступное (API 11) |
+| `furnaceOpen()` | `boolean` | книга печки открыта (API 11) |
+| `furnaceFiltering()` | `boolean` | книга печки показывает только доступное (API 11) |
+| `blastFurnaceOpen()` | `boolean` | книга плавильни открыта (API 11) |
+| `blastFurnaceFiltering()` | `boolean` | книга плавильни показывает только доступное (API 11) |
+| `smokerOpen()` | `boolean` | книга коптильни открыта (API 11) |
+| `smokerFiltering()` | `boolean` | книга коптильни показывает только доступное (API 11) |
 
 ## S2CRemoveMessagePacket
 
-Сервер удаляет своё же сообщение в чате; подпись не раскрыта. Полей нет.
+Сервер удаляет своё же сообщение в чате.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `messageSignature()` | `PackedMessageSignature` | подпись удаляемого сообщения (API 11) |
 
 ## S2CResourcePackRemovePacket
 
@@ -326,7 +484,7 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 | `url()` | `String` | ссылка для скачивания |
 | `hash()` | `String` | SHA-1 пака в hex, пустая строка когда не передан |
 | `required()` | `boolean` | отказ отключает клиента |
-| `prompt()` | `String?` | текст в окне запроса обычным текстом |
+| `prompt()` | `Text?` | текст в окне запроса (API 11) |
 
 ## S2CScoreboardDisplayPacket
 
@@ -339,13 +497,14 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 ## S2CScoreboardObjectiveUpdatePacket
 
-Цель создана, удалена или обновлена; формат числа не раскрыт.
+Цель создана, удалена или обновлена.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `name()` | `String` | внутреннее имя цели |
-| `displayName()` | `String` | заголовок обычным текстом |
+| `displayName()` | `Text` | заголовок (API 11) |
 | `type()` | `ScoreboardRenderType?` | отрисовка числом или сердцами |
+| `numberFormat()` | `NumberFormat?` | формат числа очков, null по умолчанию и при удалении (API 11) |
 | `mode()` | `int` | 0 добавить, 1 удалить, 2 обновить |
 
 ## S2CScoreboardScoreResetPacket
@@ -359,14 +518,15 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 ## S2CScoreboardScoreUpdatePacket
 
-Значение очков выставлено; формат числа не раскрыт.
+Значение очков выставлено.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `scoreHolderName()` | `String` | имя владельца очков |
 | `objectiveName()` | `String` | имя цели |
 | `score()` | `int` | новое значение очков |
-| `display()` | `String?` | подмена отображаемой строки обычным текстом |
+| `display()` | `Text?` | подмена отображаемой строки (API 11) |
+| `numberFormat()` | `NumberFormat?` | формат числа этих очков, null — формат цели (API 11) |
 
 ## S2CScreenHandlerPropertyUpdatePacket
 
@@ -389,6 +549,7 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 | `slot()` | `int` | индекс слота |
 | `item()` | `String` | id предмета, `minecraft:air` для пустого |
 | `count()` | `int` | размер стака |
+| `components()` | `String` | SNBT патча компонентов стака, снятые стандартные — ключи `!id`, без изменений — `{}` (API 11) |
 
 ## S2CSelectAdvancementTabPacket
 
@@ -400,19 +561,30 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 ## S2CServerLinksPacket
 
-Ссылки от сервера; подписи ссылок не раскрыты.
+Ссылки от сервера для меню паузы.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `links()` | `List<String>` | адреса ссылок |
+| `links()` | `List<Entry>` | ссылки в порядке показа (API 11) |
+
+### S2CServerLinksPacket.Entry
+
+Одна ссылка (API 11). Задано ровно одно из `knownType()` и `customName()`.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `knownType()` | `KnownLinkType?` | встроенная подпись — [Перечисления пакетов](enums.md) (API 11) |
+| `customName()` | `Text?` | своя подпись (API 11) |
+| `link()` | `String` | адрес ссылки как прислан, без проверки (API 11) |
 
 ## S2CServerMetadataPacket
 
-Метаданные сервера уже в игре; байты favicon не раскрыты.
+Метаданные сервера уже в игре.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `description()` | `String` | MOTD обычным текстом |
+| `description()` | `Text` | MOTD (API 11) |
+| `iconBytes()` | `byte[]?` | иконка сервера в PNG, null когда её нет (API 11) |
 
 ## S2CServerTransferPacket
 
@@ -431,6 +603,7 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 |---|---|---|
 | `item()` | `String` | id предмета, `minecraft:air` для пустого |
 | `count()` | `int` | размер стака |
+| `components()` | `String` | SNBT патча компонентов стака, снятые стандартные — ключи `!id`, без изменений — `{}` (API 11) |
 
 ## S2CSetPlayerInventoryPacket
 
@@ -441,6 +614,7 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 | `slot()` | `int` | индекс слота инвентаря игрока |
 | `item()` | `String` | id предмета, `minecraft:air` для пустого |
 | `count()` | `int` | размер стака |
+| `components()` | `String` | SNBT патча компонентов стака, снятые стандартные — ключи `!id`, без изменений — `{}` (API 11) |
 
 ## S2CSetTradeOffersPacket
 
@@ -461,19 +635,30 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `buyItem()` | `String` | id первого входного предмета, с учётом скидок |
-| `buyCount()` | `int` | размер первого входного стака, с учётом скидок |
+| `buyItem()` | `String` | id первого входного предмета (API 11) |
+| `buyCount()` | `int` | базовое число первого входа, без учёта скидок (API 11) |
+| `buyComponents()` | `String` | SNBT компонентов, которые у первого входа должны совпасть точно, `{}` — любые (API 11) |
 | `secondBuyItem()` | `String?` | id второго входного предмета, null когда вход один |
 | `secondBuyCount()` | `int` | размер второго входного стака, 0 когда его нет |
+| `secondBuyComponents()` | `String?` | SNBT компонентов, которые у второго входа должны совпасть точно, null когда его нет (API 11) |
 | `sellItem()` | `String` | id выходного предмета |
 | `sellCount()` | `int` | размер выходного стака |
+| `sellComponents()` | `String` | SNBT патча компонентов выходного стака, снятые стандартные — ключи `!id`, без изменений — `{}` (API 11) |
 | `uses()` | `int` | сколько раз сделкой уже пользовались |
 | `maxUses()` | `int` | сколько раз до блокировки сделки |
 | `disabled()` | `boolean` | сделка сейчас заблокирована |
+| `xp()` | `int` | опыт торговцу за сделку (API 11) |
+| `specialPrice()` | `int` | поправка цены к первому входу (API 11) |
+| `priceMultiplier()` | `float` | множитель цены от спроса (API 11) |
+| `demand()` | `int` | счётчик спроса, поднимающий цену (API 11) |
 
 ## S2CShowDialogPacket
 
-Открывает серверный диалог; содержимое не раскрыто. Полей нет.
+Открывает серверный диалог.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `dialog()` | `String` | SNBT: id диалога в кавычках или сам диалог с `type` (API 11) |
 
 ## S2CSignEditorOpenPacket
 
@@ -505,11 +690,12 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 ## S2CStoreCookiePacket
 
-Сервер сохраняет куку на клиенте; байты нагрузки не раскрыты.
+Сервер сохраняет куку на клиенте.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `key()` | `String` | id куки |
+| `payload()` | `byte[]` | байты куки, не больше 5120 (API 11) |
 
 ## S2CSubtitlePacket
 
@@ -517,15 +703,33 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `text()` | `String` | подзаголовок обычным текстом |
+| `text()` | `Text` | подзаголовок (API 11) |
 
 ## S2CSynchronizeRecipesPacket
 
-Синхронизация реестра рецептов; рецепты не раскрыты. Полей нет.
+Данные рецептов, нужные клиенту.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `itemSets()` | `Map<String, List<String>>` | id набора свойств → подходящие id предметов, напр. `minecraft:furnace_input` (API 11) |
+| `stonecutterRecipes()` | `List<StonecutterEntry>` | рецепты камнереза в порядке выбора (API 11) |
+
+### S2CSynchronizeRecipesPacket.StonecutterEntry
+
+Один рецепт камнереза (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `input()` | `List<String>` | подходящие id входного предмета (API 11) |
+| `optionDisplay()` | `String` | как кнопка варианта рисует результат, SNBT с `type` (API 11) |
 
 ## S2CSynchronizeTagsPacket
 
-Синхронизация тегов реестров; теги не раскрыты. Полей нет.
+Синхронизация тегов реестров.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `tags()` | `Map<String, Map<String, List<Integer>>>` | id реестра → id тега → сетевые id записей (API 11) |
 
 ## S2CTeamPacket
 
@@ -537,11 +741,11 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 | `playerNames()` | `List<String>` | затронутые участники, пусто при чистом обновлении команды |
 | `teamOperation()` | `TeamOperation?` | что происходит с самой командой |
 | `playerListOperation()` | `TeamPlayerListOperation?` | что происходит со списком участников |
-| `displayName()` | `String?` | отображаемое имя команды обычным текстом |
-| `prefix()` | `String?` | префикс ника обычным текстом |
-| `suffix()` | `String?` | суффикс ника обычным текстом |
+| `displayName()` | `Text?` | отображаемое имя команды (API 11) |
+| `prefix()` | `Text?` | префикс ника (API 11) |
+| `suffix()` | `Text?` | суффикс ника (API 11) |
 | `friendlyFlags()` | `Integer?` | битовая маска, 1 — урон своим, 2 — видеть невидимых своих |
-| `color()` | `Formatting?` | код цвета команды |
+| `color()` | `TeamColor?` | цвет команды, null когда цвета нет (API 11) |
 | `nameTagVisibilityRule()` | `TeamVisibilityRule?` | когда видны ники |
 | `collisionRule()` | `TeamCollisionRule?` | когда сущности сталкиваются |
 
@@ -563,7 +767,7 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `text()` | `String` | титр обычным текстом |
+| `text()` | `Text` | титр (API 11) |
 
 ## S2CUpdateSelectedSlotPacket
 
@@ -572,3 +776,60 @@ Keep-alive; клиент возвращает id в `C2SKeepAlivePacket`.
 | Поле | Тип | Описание |
 |---|---|---|
 | `slot()` | `int` | индекс хотбара 0..8 |
+
+## GameProfile
+
+Профиль игрока (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `id()` | `String` | uuid игрока строкой (API 11) |
+| `name()` | `String` | ник игрока (API 11) |
+| `properties()` | `List<Property>` | свойства профиля, напр. `textures` (API 11) |
+
+### GameProfile.Property
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `name()` | `String` | имя свойства (API 11) |
+| `value()` | `String` | значение свойства, у `textures` в base64 (API 11) |
+| `signature()` | `String?` | подпись Mojang, null без подписи (API 11) |
+
+## PackedMessageSignature
+
+Подпись чата как на проводе: индекс в кэше или полные байты (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `id()` | `int` | индекс в кэше подписей клиента, -1 у полной подписи (API 11) |
+| `fullSignature()` | `byte[]?` | 256 байт подписи при `id()` = -1, иначе null (API 11) |
+
+## BoundChatType
+
+Тип чата с аргументами оформления (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `chatType()` | `String` | id типа чата, напр. `minecraft:chat`, `[unregistered]` у встроенного (API 11) |
+| `inlineChatType()` | `String?` | встроенный тип чата в SNBT, null у зарегистрированного (API 11) |
+| `name()` | `Text` | имя отправителя (API 11) |
+| `targetName()` | `Text?` | имя получателя, напр. для `/msg` (API 11) |
+
+## FilterMask
+
+Какие символы сообщения сервер отфильтровал (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `type()` | `FilterMaskType` | без фильтра, целиком или частично — [Перечисления пакетов](enums.md) (API 11) |
+| `mask()` | `BitSet` | индексы отфильтрованных символов, пусто кроме частичного фильтра (API 11) |
+
+## NumberFormat
+
+Как рисуется число очков (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `type()` | `String` | `minecraft:blank`, `minecraft:styled` или `minecraft:fixed` (API 11) |
+| `fixedValue()` | `Text?` | текст вместо числа, только у `fixed` (API 11) |
+| `style()` | `String?` | стиль текста в SNBT, только у `styled` (API 11) |

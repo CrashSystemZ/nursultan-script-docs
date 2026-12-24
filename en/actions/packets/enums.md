@@ -1,32 +1,51 @@
 # Packet enums
 
-34 enums, 180 constants, used as field types on the packet records in [Packets](../packets.md). Conversion is by constant name in both directions: a vanilla constant with no twin here decodes to `null`, and a constant with no vanilla twin makes the send fail.
+46 enums, 234 constants, used as field types on the packet records in [Packets](../packets.md). Conversion is by constant name in both directions: a vanilla constant with no twin here decodes to `null`, and a constant with no vanilla twin makes the send fail.
 
 ```kotlin
 on<PacketSendEvent> { e ->
     val packet = e.packet()
-    if (packet !is C2SPlayerInteractEntityPacket) return@on
-    if (packet.type() == InteractType.ATTACK) {
-        log.info("attacked entity ${packet.entityId()}")
+    if (packet !is C2SPlayerActionPacket) return@on
+    if (packet.action() == PlayerAction.CHANGE_DESTROY_DIRECTION) {
+        log.info("mining face changed to ${packet.side()}")
     }
 }
 ```
 
 Inside a `List<...>` field an unmapped constant is dropped from the list instead of becoming `null`.
-`InteractType` is the one exception to name matching: it is rebuilt through the vanilla `PlayerInteractEntityC2SPacket.Handler` visitor on decode and branched on when sending.
 
 ## AdvancementTabAction
 
-Field of `C2SAdvancementTabPacket`, vanilla `AdvancementTabC2SPacket.Action`. Decode only — that packet has no send builder.
+Field of `C2SAdvancementTabPacket`, vanilla `ServerboundSeenAdvancementsPacket.Action`. Decode only — that packet has no send builder.
 
 | Constant | Description |
 |---|---|
 | `OPENED_TAB` | an advancement tab was opened |
 | `CLOSED_SCREEN` | the advancements screen was closed |
 
+## AdvancementType
+
+Field of `S2CAdvancementUpdatePacket.Display`, vanilla `net.minecraft.advancements.AdvancementType`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `TASK` | plain frame, green title (API 11) |
+| `CHALLENGE` | spiked frame, purple title (API 11) |
+| `GOAL` | rounded frame, green title (API 11) |
+
+## AttributeModifierOperation
+
+Field of `S2CEntityAttributesPacket.Modifier`, vanilla `AttributeModifier.Operation`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `ADD_VALUE` | adds the amount to the base (API 11) |
+| `ADD_MULTIPLIED_BASE` | adds amount × base after all `ADD_VALUE` (API 11) |
+| `ADD_MULTIPLIED_TOTAL` | multiplies the total by 1 + amount, applied last (API 11) |
+
 ## BlockMirror
 
-Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.util.BlockMirror`.
+Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.world.level.block.Mirror`.
 
 | Constant | Description |
 |---|---|
@@ -36,7 +55,7 @@ Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.util.BlockMirro
 
 ## BlockRotation
 
-Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.util.BlockRotation`.
+Field of `C2SUpdateStructureBlockPacket` and `C2STestInstanceBlockActionPacket` (API 11), vanilla `net.minecraft.world.level.block.Rotation`.
 
 | Constant | Description |
 |---|---|
@@ -47,7 +66,7 @@ Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.util.BlockRotat
 
 ## BossBarAction
 
-Field of `S2CBossBarPacket`, vanilla `BossBarS2CPacket.Type`.
+Field of `S2CBossBarPacket`, vanilla `ClientboundBossEventPacket.OperationType`.
 
 | Constant | Description |
 |---|---|
@@ -58,9 +77,35 @@ Field of `S2CBossBarPacket`, vanilla `BossBarS2CPacket.Type`.
 | `UPDATE_STYLE` | bar colour and notch division changed |
 | `UPDATE_PROPERTIES` | darken-sky, dragon-music and fog flags changed |
 
+## BossBarColor
+
+Field of `S2CBossBarPacket`, vanilla `BossEvent.BossBarColor`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `PINK` | pink bar (API 11) |
+| `BLUE` | blue bar (API 11) |
+| `RED` | red bar (API 11) |
+| `GREEN` | green bar (API 11) |
+| `YELLOW` | yellow bar (API 11) |
+| `PURPLE` | purple bar (API 11) |
+| `WHITE` | white bar (API 11) |
+
+## BossBarOverlay
+
+Field of `S2CBossBarPacket`, vanilla `BossEvent.BossBarOverlay`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `PROGRESS` | solid bar (API 11) |
+| `NOTCHED_6` | 6 segments (API 11) |
+| `NOTCHED_10` | 10 segments (API 11) |
+| `NOTCHED_12` | 12 segments (API 11) |
+| `NOTCHED_20` | 20 segments (API 11) |
+
 ## ChatSuggestionAction
 
-Field of `S2CChatSuggestionsPacket`, vanilla `ChatSuggestionsS2CPacket.Action`.
+Field of `S2CChatSuggestionsPacket`, vanilla `ClientboundCustomChatCompletionsPacket.Action`.
 
 | Constant | Description |
 |---|---|
@@ -70,7 +115,7 @@ Field of `S2CChatSuggestionsPacket`, vanilla `ChatSuggestionsS2CPacket.Action`.
 
 ## ChatVisibility
 
-Field of `C2SClientOptionsPacket`, vanilla `net.minecraft.network.message.ChatVisibility`.
+Field of `C2SClientOptionsPacket`, vanilla `net.minecraft.world.entity.player.ChatVisiblity`.
 
 | Constant | Description |
 |---|---|
@@ -80,7 +125,7 @@ Field of `C2SClientOptionsPacket`, vanilla `net.minecraft.network.message.ChatVi
 
 ## ClientCommand
 
-Field of `C2SClientCommandPacket`, vanilla `ClientCommandC2SPacket.Mode`.
+Field of `C2SClientCommandPacket`, vanilla `ServerboundPlayerCommandPacket.Action`.
 
 | Constant | Description |
 |---|---|
@@ -92,20 +137,31 @@ Field of `C2SClientCommandPacket`, vanilla `ClientCommandC2SPacket.Mode`.
 | `OPEN_INVENTORY` | open the ridden entity's inventory |
 | `START_FALL_FLYING` | start elytra flight |
 
-The send builder re-attaches the local player as the packet's entity, so the send fails while `game.player()` is absent.
+The send builder looks the packet's `entityId` up in the loaded world, so the send fails when that entity is not there (API 11).
+
+## ClientIntent
+
+Field of `C2SClientIntentionPacket`, vanilla `net.minecraft.network.protocol.handshake.ClientIntent`. Decode only — that packet has no send builder. (API 11)
+
+| Constant | Description |
+|---|---|
+| `STATUS` | server-list status ping, wire id 1 (API 11) |
+| `LOGIN` | login to play, wire id 2 (API 11) |
+| `TRANSFER` | login after a server transfer, wire id 3 (API 11) |
 
 ## ClientStatus
 
-Field of `C2SClientStatusPacket`, vanilla `ClientStatusC2SPacket.Mode`.
+Field of `C2SClientStatusPacket`, vanilla `ServerboundClientCommandPacket.Action`.
 
 | Constant | Description |
 |---|---|
 | `PERFORM_RESPAWN` | respawn after death |
 | `REQUEST_STATS` | request statistics screen data |
+| `REQUEST_GAMERULE_VALUES` | request current game rule values for the game rules screen (API 11) |
 
 ## CommandBlockType
 
-Field of `C2SUpdateCommandBlockPacket`, vanilla `CommandBlockBlockEntity.Type`.
+Field of `C2SUpdateCommandBlockPacket`, vanilla `CommandBlockEntity.Mode`.
 
 | Constant | Description |
 |---|---|
@@ -115,7 +171,7 @@ Field of `C2SUpdateCommandBlockPacket`, vanilla `CommandBlockBlockEntity.Type`.
 
 ## DebugSampleType
 
-Field of `S2CDebugSamplePacket`, vanilla `net.minecraft.util.profiler.DebugSampleType`.
+Field of `S2CDebugSamplePacket`, vanilla `net.minecraft.util.debugchart.RemoteDebugSampleType`.
 
 | Constant | Description |
 |---|---|
@@ -134,64 +190,92 @@ Field of `C2SUpdateDifficultyPacket` and `S2CDifficultyPacket`, vanilla `net.min
 
 ## EntityAnchor
 
-Field of `S2CLookAtPacket`, vanilla `EntityAnchorArgumentType.EntityAnchor`.
+Field of `S2CLookAtPacket`, vanilla `EntityAnchorArgument.Anchor`.
 
 | Constant | Description |
 |---|---|
 | `FEET` | anchor at the entity's feet, y offset 0 |
 | `EYES` | anchor at the entity's eye height |
 
-## Formatting
+## EquipmentSlot
 
-Team colour in `S2CTeamPacket`, vanilla `net.minecraft.util.Formatting`.
-
-| Constant | Description |
-|---|---|
-| `BLACK` | colour, code `0` |
-| `DARK_BLUE` | colour, code `1` |
-| `DARK_GREEN` | colour, code `2` |
-| `DARK_AQUA` | colour, code `3` |
-| `DARK_RED` | colour, code `4` |
-| `DARK_PURPLE` | colour, code `5` |
-| `GOLD` | colour, code `6` |
-| `GRAY` | colour, code `7` |
-| `DARK_GRAY` | colour, code `8` |
-| `BLUE` | colour, code `9` |
-| `GREEN` | colour, code `a` |
-| `AQUA` | colour, code `b` |
-| `RED` | colour, code `c` |
-| `LIGHT_PURPLE` | colour, code `d` |
-| `YELLOW` | colour, code `e` |
-| `WHITE` | colour, code `f` |
-| `OBFUSCATED` | style, code `k` |
-| `BOLD` | style, code `l` |
-| `STRIKETHROUGH` | style, code `m` |
-| `UNDERLINE` | style, code `n` |
-| `ITALIC` | style, code `o` |
-| `RESET` | style, code `r`; as a team colour means no colour |
-
-## InteractType
-
-Which of the three variants `C2SPlayerInteractEntityPacket` carries; rebuilt through the vanilla visitor, not by name.
+Field of `S2CEntityEquipmentUpdatePacket.Equipment`, vanilla `net.minecraft.world.entity.EquipmentSlot`. (API 11)
 
 | Constant | Description |
 |---|---|
-| `INTERACT` | right-click on entity; `hand` set, hit coordinates null |
-| `INTERACT_AT` | right-click at a point; `hand` and hit coordinates set |
-| `ATTACK` | left-click attack; `hand` and hit coordinates null |
+| `MAINHAND` | main hand (API 11) |
+| `OFFHAND` | off hand (API 11) |
+| `FEET` | boots slot (API 11) |
+| `LEGS` | leggings slot (API 11) |
+| `CHEST` | chestplate slot (API 11) |
+| `HEAD` | helmet slot (API 11) |
+| `BODY` | body slot, animal armour (API 11) |
+| `SADDLE` | saddle slot (API 11) |
+
+## FilterMaskType
+
+Field of `FilterMask` in `S2CChatMessagePacket`, vanilla `FilterMask.Type`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `PASS_THROUGH` | nothing filtered (API 11) |
+| `FULLY_FILTERED` | the whole message is hidden (API 11) |
+| `PARTIALLY_FILTERED` | the characters in `mask()` are hidden (API 11) |
+
+## HeightmapType
+
+Key of `S2CChunkDataPacket.ChunkData.heightmaps()`, vanilla `Heightmap.Types`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `WORLD_SURFACE_WG` | highest non-air block, world generation only (API 11) |
+| `WORLD_SURFACE` | highest non-air block (API 11) |
+| `OCEAN_FLOOR_WG` | highest motion-blocking solid, world generation only (API 11) |
+| `OCEAN_FLOOR` | highest motion-blocking solid, server only (API 11) |
+| `MOTION_BLOCKING` | highest motion-blocking block or fluid (API 11) |
+| `MOTION_BLOCKING_NO_LEAVES` | as `MOTION_BLOCKING`, leaves ignored (API 11) |
+
+Vanilla servers send only `WORLD_SURFACE`, `MOTION_BLOCKING` and `MOTION_BLOCKING_NO_LEAVES`.
 
 ## JigsawJoint
 
-Field of `C2SUpdateJigsawPacket`, vanilla `JigsawBlockEntity.Joint`. Decode only — that packet has no send builder.
+Field of `C2SUpdateJigsawPacket`, vanilla `JigsawBlockEntity.JointType`. Decode only — that packet has no send builder.
 
 | Constant | Description |
 |---|---|
 | `ROLLABLE` | attached piece may rotate about the connection axis |
 | `ALIGNED` | attached piece keeps a fixed orientation |
 
+## KnownLinkType
+
+Built-in label of a `S2CServerLinksPacket.Entry`, vanilla `ServerLinks.KnownLinkType`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `BUG_REPORT` | report a bug (API 11) |
+| `COMMUNITY_GUIDELINES` | community guidelines (API 11) |
+| `SUPPORT` | support (API 11) |
+| `STATUS` | server status (API 11) |
+| `FEEDBACK` | feedback (API 11) |
+| `COMMUNITY` | community (API 11) |
+| `WEBSITE` | website (API 11) |
+| `FORUMS` | forums (API 11) |
+| `NEWS` | news (API 11) |
+| `ANNOUNCEMENTS` | announcements (API 11) |
+
+## ParticleRandomizationType
+
+Field of `S2CParticlePacket`, vanilla `ClientboundLevelParticlesPacket.RandomizationType`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `DEFAULT` | gaussian offsets and gaussian speeds (API 11) |
+| `ALTERNATIVE` | uniform offsets, max speed as is (API 11) |
+| `ALTERNATIVE_WITH_SPEED` | uniform offsets, max speed scaled by uniform 0..1 (API 11) |
+
 ## ParticlesMode
 
-Field of `C2SClientOptionsPacket`, vanilla `net.minecraft.particle.ParticlesMode`.
+Field of `C2SClientOptionsPacket`, vanilla `net.minecraft.server.level.ParticleStatus`.
 
 | Constant | Description |
 |---|---|
@@ -201,11 +285,12 @@ Field of `C2SClientOptionsPacket`, vanilla `net.minecraft.particle.ParticlesMode
 
 ## PlayerAction
 
-Field of `C2SPlayerActionPacket`, vanilla `PlayerActionC2SPacket.Action`.
+Field of `C2SPlayerActionPacket`, vanilla `ServerboundPlayerActionPacket.Action`.
 
 | Constant | Description |
 |---|---|
 | `START_DESTROY_BLOCK` | begin breaking the block at the packet position |
+| `CHANGE_DESTROY_DIRECTION` | the face being mined changed, `side` is the new face (API 11) |
 | `ABORT_DESTROY_BLOCK` | cancel the in-progress break |
 | `STOP_DESTROY_BLOCK` | finish breaking the block |
 | `DROP_ALL_ITEMS` | drop the whole held stack |
@@ -216,7 +301,7 @@ Field of `C2SPlayerActionPacket`, vanilla `PlayerActionC2SPacket.Action`.
 
 ## PlayerListAction
 
-`S2CPlayerListPacket` carries a `List<PlayerListAction>`, vanilla `PlayerListS2CPacket.Action`.
+`S2CPlayerListPacket` carries a `List<PlayerListAction>`, vanilla `ClientboundPlayerInfoUpdatePacket.Action`.
 
 | Constant | Description |
 |---|---|
@@ -231,7 +316,7 @@ Field of `C2SPlayerActionPacket`, vanilla `PlayerActionC2SPacket.Action`.
 
 ## PositionFlag
 
-`S2CEntityPositionPacket` carries a `List<PositionFlag>`, vanilla `net.minecraft.network.packet.s2c.play.PositionFlag`.
+`S2CEntityPositionPacket` and `S2CPlayerPositionLookPacket` (API 11) carry a `List<PositionFlag>`, vanilla `net.minecraft.world.entity.Relative`.
 
 | Constant | Description |
 |---|---|
@@ -247,7 +332,7 @@ Field of `C2SPlayerActionPacket`, vanilla `PlayerActionC2SPacket.Action`.
 
 ## RecipeBookCategory
 
-Field of `C2SRecipeCategoryOptionsPacket`, vanilla `net.minecraft.recipe.book.RecipeBookType`.
+Field of `C2SRecipeCategoryOptionsPacket`, vanilla `net.minecraft.world.inventory.RecipeBookType`.
 
 | Constant | Description |
 |---|---|
@@ -258,7 +343,7 @@ Field of `C2SRecipeCategoryOptionsPacket`, vanilla `net.minecraft.recipe.book.Re
 
 ## ResourcePackStatus
 
-Field of `C2SResourcePackStatusPacket`, vanilla `ResourcePackStatusC2SPacket.Status`. Decode only — that packet has no send builder.
+Field of `C2SResourcePackStatusPacket`, vanilla `ServerboundResourcePackPacket.Action`. Decode only — that packet has no send builder.
 
 | Constant | Description |
 |---|---|
@@ -273,7 +358,7 @@ Field of `C2SResourcePackStatusPacket`, vanilla `ResourcePackStatusC2SPacket.Sta
 
 ## ScoreboardRenderType
 
-Field of `S2CScoreboardObjectiveUpdatePacket`, vanilla `ScoreboardCriterion.RenderType`.
+Field of `S2CScoreboardObjectiveUpdatePacket`, vanilla `ObjectiveCriteria.RenderType`.
 
 | Constant | Description |
 |---|---|
@@ -282,7 +367,7 @@ Field of `S2CScoreboardObjectiveUpdatePacket`, vanilla `ScoreboardCriterion.Rend
 
 ## ScoreboardSlot
 
-Field of `S2CScoreboardDisplayPacket`, vanilla `net.minecraft.scoreboard.ScoreboardDisplaySlot`.
+Field of `S2CScoreboardDisplayPacket`, vanilla `net.minecraft.world.scores.DisplaySlot`.
 
 | Constant | Description |
 |---|---|
@@ -308,7 +393,7 @@ Field of `S2CScoreboardDisplayPacket`, vanilla `net.minecraft.scoreboard.Scorebo
 
 ## SlotActionType
 
-Field of `C2SClickSlotPacket`, vanilla `net.minecraft.screen.slot.SlotActionType`. Decode only — that packet has no send builder.
+Field of `C2SClickSlotPacket`, vanilla `net.minecraft.world.inventory.ContainerInput`. Decode only — that packet has no send builder.
 
 | Constant | Description |
 |---|---|
@@ -322,7 +407,7 @@ Field of `C2SClickSlotPacket`, vanilla `net.minecraft.screen.slot.SlotActionType
 
 ## SoundCategory
 
-Field of `S2CPlaySoundPacket`, `S2CPlaySoundFromEntityPacket` and `S2CStopSoundPacket`, vanilla `net.minecraft.sound.SoundCategory`.
+Field of `S2CPlaySoundPacket`, `S2CPlaySoundFromEntityPacket` and `S2CStopSoundPacket`, vanilla `net.minecraft.sounds.SoundSource`.
 
 | Constant | Description |
 |---|---|
@@ -340,7 +425,7 @@ Field of `S2CPlaySoundPacket`, `S2CPlaySoundFromEntityPacket` and `S2CStopSoundP
 
 ## StructureBlockAction
 
-Field of `C2SUpdateStructureBlockPacket`, vanilla `StructureBlockBlockEntity.Action`.
+Field of `C2SUpdateStructureBlockPacket`, vanilla `StructureBlockEntity.UpdateType`.
 
 | Constant | Description |
 |---|---|
@@ -351,7 +436,7 @@ Field of `C2SUpdateStructureBlockPacket`, vanilla `StructureBlockBlockEntity.Act
 
 ## StructureBlockMode
 
-Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.block.enums.StructureBlockMode`.
+Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.world.level.block.state.properties.StructureMode`.
 
 | Constant | Description |
 |---|---|
@@ -360,9 +445,19 @@ Field of `C2SUpdateStructureBlockPacket`, vanilla `net.minecraft.block.enums.Str
 | `CORNER` | corner marker mode |
 | `DATA` | data marker mode |
 
+## SwingAnimationType
+
+Field of `S2CSwingAnimationPacket`, vanilla `net.minecraft.world.item.SwingAnimationType`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `NONE` | no swing (API 11) |
+| `WHACK` | the usual arm swing (API 11) |
+| `STAB` | forward thrust, e.g. a spear (API 11) |
+
 ## TeamCollisionRule
 
-Field of `S2CTeamPacket`, null when the packet carries no team info, vanilla `AbstractTeam.CollisionRule`.
+Field of `S2CTeamPacket`, null when the packet carries no team info, vanilla `Team.CollisionRule`.
 
 | Constant | Description |
 |---|---|
@@ -371,9 +466,32 @@ Field of `S2CTeamPacket`, null when the packet carries no team info, vanilla `Ab
 | `PUSH_OTHER_TEAMS` | collides only with members of other teams |
 | `PUSH_OWN_TEAM` | collides only with own team members |
 
+## TeamColor
+
+Team colour in `S2CTeamPacket`, vanilla `net.minecraft.world.scores.TeamColor`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `BLACK` | colour, code `0` (API 11) |
+| `DARK_BLUE` | colour, code `1` (API 11) |
+| `DARK_GREEN` | colour, code `2` (API 11) |
+| `DARK_AQUA` | colour, code `3` (API 11) |
+| `DARK_RED` | colour, code `4` (API 11) |
+| `DARK_PURPLE` | colour, code `5` (API 11) |
+| `GOLD` | colour, code `6` (API 11) |
+| `GRAY` | colour, code `7` (API 11) |
+| `DARK_GRAY` | colour, code `8` (API 11) |
+| `BLUE` | colour, code `9` (API 11) |
+| `GREEN` | colour, code `a` (API 11) |
+| `AQUA` | colour, code `b` (API 11) |
+| `RED` | colour, code `c` (API 11) |
+| `LIGHT_PURPLE` | colour, code `d` (API 11) |
+| `YELLOW` | colour, code `e` (API 11) |
+| `WHITE` | colour, code `f` (API 11) |
+
 ## TeamOperation
 
-What `S2CTeamPacket` does to the team itself, vanilla `TeamS2CPacket.Operation`.
+What `S2CTeamPacket` does to the team itself, vanilla `ClientboundSetPlayerTeamPacket.Action`.
 
 | Constant | Description |
 |---|---|
@@ -382,7 +500,7 @@ What `S2CTeamPacket` does to the team itself, vanilla `TeamS2CPacket.Operation`.
 
 ## TeamPlayerListOperation
 
-What `S2CTeamPacket` does to the team's member list; the same vanilla `TeamS2CPacket.Operation` on a separate field.
+What `S2CTeamPacket` does to the team's member list; the same vanilla `ClientboundSetPlayerTeamPacket.Action` on a separate field.
 
 | Constant | Description |
 |---|---|
@@ -391,7 +509,7 @@ What `S2CTeamPacket` does to the team's member list; the same vanilla `TeamS2CPa
 
 ## TeamVisibilityRule
 
-Field of `S2CTeamPacket`, null when the packet carries no team info, vanilla `AbstractTeam.VisibilityRule`.
+Field of `S2CTeamPacket`, null when the packet carries no team info, vanilla `Team.Visibility`.
 
 | Constant | Description |
 |---|---|
@@ -402,7 +520,7 @@ Field of `S2CTeamPacket`, null when the packet carries no team info, vanilla `Ab
 
 ## TestBlockMode
 
-Field of `C2SSetTestBlockPacket`, vanilla `net.minecraft.block.enums.TestBlockMode`.
+Field of `C2SSetTestBlockPacket`, vanilla `net.minecraft.world.level.block.state.properties.TestBlockMode`.
 
 | Constant | Description |
 |---|---|
@@ -413,7 +531,7 @@ Field of `C2SSetTestBlockPacket`, vanilla `net.minecraft.block.enums.TestBlockMo
 
 ## TestInstanceBlockAction
 
-Field of `C2STestInstanceBlockActionPacket`, vanilla `TestInstanceBlockActionC2SPacket.Action`. Decode only — that packet has no send builder.
+Field of `C2STestInstanceBlockActionPacket`, vanilla `ServerboundTestInstanceBlockActionPacket.Action`. Decode only — that packet has no send builder.
 
 | Constant | Description |
 |---|---|
@@ -425,9 +543,30 @@ Field of `C2STestInstanceBlockActionPacket`, vanilla `TestInstanceBlockActionC2S
 | `EXPORT` | export the structure to a file |
 | `RUN` | run the test |
 
+## TestInstanceBlockStatus
+
+Field of `C2STestInstanceBlockActionPacket`, vanilla `TestInstanceBlockEntity.Status`. Decode only — that packet has no send builder. (API 11)
+
+| Constant | Description |
+|---|---|
+| `CLEARED` | no test run in the area (API 11) |
+| `RUNNING` | test is running (API 11) |
+| `FINISHED` | test run has finished (API 11) |
+
+## TrackedWaypointType
+
+Field of `S2CWaypointPacket`, vanilla `TrackedWaypoint.Type`. (API 11)
+
+| Constant | Description |
+|---|---|
+| `EMPTY` | no position, sent on untrack (API 11) |
+| `VEC3I` | block position in `x()`, `y()`, `z()` (API 11) |
+| `CHUNK` | chunk position in `chunkX()`, `chunkZ()` (API 11) |
+| `AZIMUTH` | horizontal angle only, in `angle()` (API 11) |
+
 ## WaypointOperation
 
-What `S2CWaypointPacket` does to a tracked waypoint on the locator bar, vanilla `WaypointS2CPacket.Operation`.
+What `S2CWaypointPacket` does to a tracked waypoint on the locator bar, vanilla `ClientboundTrackedWaypointPacket.Operation`.
 
 | Constant | Description |
 |---|---|

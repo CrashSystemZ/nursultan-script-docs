@@ -6,7 +6,7 @@ A packet event hands you one Minecraft protocol packet decoded into a Java recor
 on<PacketReceiveEvent> { e ->
     val packet = e.packet()
     if (packet !is S2CGameMessagePacket || packet.overlay()) return@on
-    if (!packet.content().contains("duel")) return@on
+    if (!packet.content().string().contains("duel")) return@on
 
     onClientThread { chat.sendToServer("/next") }
 }
@@ -30,7 +30,7 @@ Reading the record's accessors off the client thread is safe.
 | `PacketSendEvent.packet()` | `C2SPacket` | decoded serverbound packet, never null in a handler — [Event list](../events/reference.md) |
 
 Only packets the client has a decoder for reach a handler; anything else fires nothing, and a decode failure is logged once per packet class.
-Inside a bundle each sub-packet fires separately.
+A bundle fires first as `S2CBundlePacket`, then each sub-packet fires separately (API 13).
 
 ### Packet, S2CPacket, C2SPacket
 
@@ -49,7 +49,7 @@ Inside a bundle each sub-packet fires separately.
 | `PacketReceiveEvent.cancel()` | `void` | Minecraft never handles that packet |
 | `PacketSendEvent.cancel()` | `void` | the packet never leaves the client |
 
-Cancelling a received sub-packet inside a bundle removes it from the bundle.
+Cancelling a received sub-packet inside a bundle removes it from the bundle; cancelling the `S2CBundlePacket` drops the whole bundle (API 13).
 Both events ignore `EventOptions` — `priority` and `ignoreCancelled` alike.
 
 ## Sending
@@ -66,25 +66,36 @@ A packet sent from a script goes out through the same connection call, so it fir
 
 | Minecraft type | In the record | Note |
 |---|---|---|
-| `ItemStack` | `String` + `int` | registry id and count; enchantments, components and NBT are gone |
-| `Text` | `String` | plain text from `getString()`, no colours, styles or click events |
+| `ItemStack`, `ItemStackTemplate` | `String` + `int` + `String` | registry id, count and the component patch as SNBT, `!id` keys for removed defaults (API 11) |
+| `ItemCost` | `String` + `int` + `String` | registry id, count and the exact-match component predicate as SNBT (API 11) |
+| `Component` | `Text` | the whole component with style, events and children — [Styled text](../ui/text.md) (API 11) |
 | `Identifier` | `String` | `namespace:path` |
 | `UUID` | `String` | `toString()` |
 | `NbtCompound` | `String` | SNBT text, `""` when the packet carried none |
+| `Instant` | `long` | epoch milliseconds (API 11) |
+| `PublicKey` | `byte[]` | X.509 encoding (API 11) |
+| `BlockState` | `String` + `String` | block id and the state string `id[property=value,...]` (API 11) |
+| `Holder`, registry entry | `String` | namespaced registry id, `[unregistered]` for an inline value (API 11) |
+| `Holder<ChatType>` | `String` + `String?` | chat type id and, for an inline type, its SNBT from `ChatType.DIRECT_CODEC` (API 11) |
+| `ParticleOptions` | `String` + `String` | particle type id and the whole particle as SNBT, `type` included (API 11) |
+| `RecipeDisplay`, `SlotDisplay`, `Holder<Dialog>`, `Style`, command argument, custom suggestion | `String` | SNBT written by the type's vanilla codec with the connection's registries (API 11) |
+| `Holder<SoundEvent>` | `String` + `Float?` | sound event id and its fixed hearing range, null when none (API 11) |
+| debug subscription value, tracked entity data, custom payload | `byte[]` | bytes as vanilla writes them to the wire, the type has no other codec (API 11) |
+| `byte[]`, `BitSet` | `byte[]`, `java.util.BitSet` | copied as they are (API 11) |
 | enum constant | script enum | matched by constant name — [Packet enums](packets/enums.md) |
 
 A vanilla constant with no script twin decodes to `null` and logs one warning; a script constant with no vanilla twin makes the whole send fail.
-Full items, components and signatures are reachable only through the world and [Inventory and items](../game/inventory.md), never off a packet.
 
 ## The reference
 
 | Page | Contents |
 |---|---|
-| [Packets you can send](packets/c2s.md) | 65 client-to-server records; 51 sendable, 14 observe-only |
+| [Packets you can send](packets/c2s.md) | 78 client-to-server records, every phase; 56 sendable, 22 observe-only |
 | [Entity packets](packets/s2c-entities.md) | spawning, movement, rotation, velocity, damage, effects, equipment, attributes, tracked data |
 | [World packets](packets/s2c-world.md) | blocks, chunks, light, world border, time, weather, sounds, particles, explosions |
 | [Screen and chat packets](packets/s2c-screens.md) | screen handlers, inventories, trades, recipe book, chat, titles, tab list, scoreboard |
-| [Packet enums](packets/enums.md) | 34 enums, 180 constants used as record field types |
+| [Connection packets](packets/s2c-connection.md) | status, login and configuration phases (API 11) |
+| [Packet enums](packets/enums.md) | 46 enums, 234 constants used as record field types |
 
-Packet records mirror the Minecraft protocol of the client they ship with (1.21.11) — the only part of the API tied to the game version; a Minecraft update can rename or reshape a record.
+Packet records mirror the Minecraft protocol of the client they ship with (26.3) — the only part of the API tied to the game version; a Minecraft update can rename or reshape a record.
 The client rewrites `.sdk/` on every launch, so the packets jar follows the client you develop against.

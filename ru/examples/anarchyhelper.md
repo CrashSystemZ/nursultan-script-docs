@@ -44,9 +44,9 @@ on<ClientTickEvent> {
 on<PacketReceiveEvent> { e ->
     if (!notifyChat.value()) return@on
     val text = when (val packet = e.packet()) {
-        is S2CGameMessagePacket -> if (packet.overlay()) null else packet.content()
-        is S2CProfilelessChatMessagePacket -> packet.message()
-        is S2CChatMessagePacket -> packet.unsignedContent()
+        is S2CGameMessagePacket -> if (packet.overlay()) null else packet.content().string()
+        is S2CProfilelessChatMessagePacket -> packet.message().string()
+        is S2CChatMessagePacket -> packet.unsignedContent()?.string()
         else -> null
     } ?: return@on
 

@@ -258,6 +258,32 @@ API 11 следует за Minecraft 26.4: членов, у которых пр�
 | `container.revision()` | [Контейнеры](../game/containers.md) |
 | `BackRotations.NEURAL` | [Повороты](../actions/rotations.md) |
 
+### API 13
+
+API 13 возвращает классы пакетов к виду Minecraft 26.3.
+
+| Добавлено в 13 | Где описано |
+|---|---|
+| `S2CBundlePacket.subPackets()`, бандл теперь приходит событием | [Пакеты экранов и чата](../actions/packets/s2c-screens.md) |
+| `S2CKeyPacket.publicKey()`, `S2CKeyPacket.challenge()`, пакет теперь приходит событием | [Пакеты соединения](../actions/packets/s2c-connection.md) |
+| `C2SKeyPacket.keybytes()`, `C2SKeyPacket.encryptedChallenge()`, пакет теперь приходит событием | [Пакеты, которые можно отправить](../actions/packets/c2s.md) |
+| `S2CExplosionPacket.playerKnockbackX()`, `playerKnockbackY()`, `playerKnockbackZ()`, `playSound()` | [Пакеты мира](../actions/packets/s2c-world.md) |
+| `CommonPlayerSpawnInfo.seed()`, `CommonPlayerSpawnInfo.isDebug()` | [Пакеты мира](../actions/packets/s2c-world.md) |
+| `C2SCustomClickActionPacket` теперь можно отправить | [Пакеты, которые можно отправить](../actions/packets/c2s.md) |
+
+| Убрано или изменено в 13 | Где описано |
+|---|---|
+| убраны `S2CAddEntityMotionPacket`, `S2CApplyOptionsPacket`, `C2SOptionsAppliedPacket`, `S2CBundleDelimiterPacket` | [Пакеты](../actions/packets.md) |
+| убраны `S2CKeyPacket.salt()` и `serverKey()` | [Пакеты соединения](../actions/packets/s2c-connection.md) |
+| убраны `C2SKeyPacket.clientKey()` и `signature()` | [Пакеты, которые можно отправить](../actions/packets/c2s.md) |
+| убраны `S2CLoginFinishedPacket.options()`, `S2CStatusResponsePacket.contact()` | [Пакеты соединения](../actions/packets/s2c-connection.md) |
+| убран `S2CServerTransferPacket.properties()` | [Пакеты экранов и чата](../actions/packets/s2c-screens.md) |
+| убран `S2CEntityPositionSyncPacket.headYaw()` | [Пакеты сущностей](../actions/packets/s2c-entities.md) |
+| убраны `PositionPath.Stepped.startImmediately()`, `VecDelta.Stepped.startImmediately()` | [Пакеты сущностей](../actions/packets/s2c-entities.md) |
+| убран `S2CCommandTreePacket.Node.suggestionProperties()`; `argumentProperties()` теперь JSON-объект | [Пакеты экранов и чата](../actions/packets/s2c-screens.md) |
+| частица и звук `S2CExplosionPacket` не бывают null | [Пакеты мира](../actions/packets/s2c-world.md) |
+| убран `PlayerAction.CANCEL_USE_ITEM` | [Перечисления пакетов](../actions/packets/enums.md) |
+
 Ничего не закрыто пометкой по отдельным членам: всё перечисленное выше есть в клиенте своей версии безусловно, а `requireApi(n)` — единственная проверка.
 API 1 — это та часть, у которой пометки нет вообще; члены API 2 помечены `(API 2)` в таблицах той страницы, которая их описывает.
 

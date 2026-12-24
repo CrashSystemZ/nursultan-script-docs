@@ -39,6 +39,7 @@
     * [Entity packets](actions/packets/s2c-entities.md)
     * [World packets](actions/packets/s2c-world.md)
     * [Screen and chat packets](actions/packets/s2c-screens.md)
+    * [Connection packets](actions/packets/s2c-connection.md)
     * [Packet enums](actions/packets/enums.md)
   * [Prediction](actions/prediction.md)
 

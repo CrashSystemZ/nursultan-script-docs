@@ -1,6 +1,6 @@
 # Packets you can send
 
-65 client-to-server records; each is a Java record you build with its canonical constructor and hand to `packets.send` or `packets.sendSequenced` — see [Packets](../packets.md#sending). 14 of them are observe-only: `send` returns `false` and warns once in the script console. A send also fails on a null field, an enum constant with no vanilla twin, an entity outside the loaded world or a slot out of range; the enum types are listed in [Packet enums](enums.md).
+78 client-to-server records, one per serverbound packet of the Minecraft 26.3 protocol in every phase: handshake, status, login, configuration and play. Each is a Java record you build with its canonical constructor and hand to `packets.send` or `packets.sendSequenced` — see [Packets](../packets.md#sending). 23 of them are observe-only: `send` returns `false` and warns once in the script console. Every handshake, status, login and configuration-only packet is observe-only, since `send` writes to the play connection. A send also fails on a null field, an enum constant with no vanilla twin, an entity outside the loaded world or a slot out of range; the enum types are listed in [Packet enums](enums.md). `byte[]` components are copies of the packet bytes.
 
 ```kotlin
 name("Instant respawn")
@@ -11,6 +11,10 @@ onEnable {
     packets.send(C2SClientStatusPacket(ClientStatus.PERFORM_RESPAWN))
 }
 ```
+
+## C2SAcceptCodeOfConductPacket
+
+Configuration phase: the player accepted the server's code of conduct; no components. Observe-only. (API 11)
 
 ## C2SAcknowledgeChunksPacket
 
@@ -32,6 +36,14 @@ Advancement screen tab opened or closed. Observe-only.
 |---|---|---|
 | `action()` | `AdvancementTabAction` | tab opened or screen closed |
 | `tabToOpen()` | `String?` | namespaced advancement tab id, null when closing |
+
+## C2SAttackPacket
+
+Left-click attack on an entity. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `entityId()` | `int` | attacked entity network id (API 11) |
 
 ## C2SBoatPaddleStatePacket
 
@@ -80,27 +92,48 @@ Client asks to change its own game mode.
 
 ## C2SChatCommandSignedPacket
 
-Signed command execution. Observe-only; signatures and acknowledgments are not exposed.
+Signed command execution. Observe-only.
 
 | Component | Type | Description |
 |---|---|---|
 | `command()` | `String` | command text without the leading slash |
 | `timestamp()` | `long` | signing time, epoch milliseconds |
 | `salt()` | `long` | signing salt |
+| `argumentSignatures()` | `List<ArgumentSignature>` | signatures of the signed arguments, at most 8 (API 11) |
+| `lastSeenMessages()` | `LastSeenMessagesUpdate` | acknowledgment of received chat messages (API 11) |
 
-## C2SChatMessagePacket
-
-Plain chat message from the player. Observe-only; signature data is not exposed.
+### ArgumentSignature
 
 | Component | Type | Description |
 |---|---|---|
-| `chatMessage()` | `String` | raw message text |
+| `name()` | `String` | argument name, at most 16 chars (API 11) |
+| `signature()` | `byte[]` | 256-byte signature of the argument value (API 11) |
+
+### LastSeenMessagesUpdate
+
+Shared with `C2SChatMessagePacket`.
+
+| Component | Type | Description |
+|---|---|---|
+| `offset()` | `int` | messages newly acknowledged since the last update (API 11) |
+| `acknowledged()` | `BitSet` | 20 bits, set for each last-seen message being acknowledged (API 11) |
+| `checksum()` | `byte` | checksum of the last-seen list, 0 skips the check (API 11) |
+
+## C2SChatMessagePacket
+
+Plain chat message from the player. Observe-only.
+
+| Component | Type | Description |
+|---|---|---|
+| `chatMessage()` | `String` | raw message text, at most 256 chars |
 | `timestamp()` | `long` | signing time, epoch milliseconds |
 | `salt()` | `long` | signing salt |
+| `signature()` | `byte[]?` | 256-byte message signature, null when unsigned (API 11) |
+| `lastSeenMessages()` | `LastSeenMessagesUpdate` | acknowledgment of received chat messages (API 11) |
 
 ## C2SClickSlotPacket
 
-Inventory slot click. Observe-only; the changed-stack map and the cursor stack are not exposed.
+Inventory slot click. Observe-only.
 
 | Component | Type | Description |
 |---|---|---|
@@ -109,6 +142,20 @@ Inventory slot click. Observe-only; the changed-stack map and the cursor stack a
 | `slot()` | `short` | clicked slot index, -999 outside the window |
 | `button()` | `byte` | mouse button or hotbar index, meaning depends on actionType |
 | `actionType()` | `SlotActionType` | click semantics |
+| `changedSlots()` | `Map<Integer, HashedStack>` | slots the click changed on the client, keyed by slot index, at most 128 (API 11) |
+| `carriedItem()` | `HashedStack` | stack on the cursor after the click (API 11) |
+
+### HashedStack
+
+A stack as the client predicts it, with component values replaced by hashes.
+
+| Component | Type | Description |
+|---|---|---|
+| `item()` | `String` | namespaced item id, `minecraft:air` for `EMPTY` (API 11) |
+| `count()` | `int` | stack size, 0 for `EMPTY` (API 11) |
+| `addedComponents()` | `Map<String, Integer>` | component id to value hash, for components set on the stack (API 11) |
+| `removedComponents()` | `Set<String>` | ids of default components removed from the stack (API 11) |
+| `HashedStack.EMPTY` | `HashedStack` | the empty stack (API 11) |
 
 ## C2SClientCommandPacket
 
@@ -116,7 +163,20 @@ Player state command: leave bed, sprint, horse jump, ride inventory, elytra.
 
 | Component | Type | Description |
 |---|---|---|
-| `mode()` | `ClientCommand` | requested state change; send fails without a player or when unmapped |
+| `entityId()` | `int` | network id of the local player in vanilla; send fails when it is not in the loaded world (API 11) |
+| `mode()` | `ClientCommand` | requested state change; send fails when unmapped |
+| `data()` | `int` | horse jump strength 0..100 for `START_RIDING_JUMP`, 0 otherwise (API 11) |
+
+## C2SClientIntentionPacket
+
+Handshake that opens every connection and names the next phase. Observe-only. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `protocolVersion()` | `int` | client protocol version number (API 11) |
+| `hostName()` | `String` | server address as typed, at most 1024 chars (API 11) |
+| `port()` | `int` | server port, 0..65535 (API 11) |
+| `intention()` | `ClientIntent` | status ping, login or transfer (API 11) |
 
 ## C2SClientOptionsPacket
 
@@ -172,11 +232,12 @@ Reply to `S2CCommonPingPacket`.
 
 ## C2SCookieResponsePacket
 
-Cookie value returned to the server. Observe-only; the payload bytes are not exposed.
+Cookie value returned to the server, in the login, configuration or play phase. Observe-only.
 
 | Component | Type | Description |
 |---|---|---|
 | `key()` | `String` | namespaced cookie id |
+| `payload()` | `byte[]?` | stored cookie bytes, at most 5120, null when the client has none (API 11) |
 
 ## C2SCraftRequestPacket
 
@@ -190,41 +251,62 @@ Recipe-book craft request.
 
 ## C2SCreativeInventoryActionPacket
 
-Creative-mode slot set. Observe-only; item components and NBT are not exposed.
+Creative-mode slot set. Observe-only.
 
 | Component | Type | Description |
 |---|---|---|
 | `slot()` | `int` | screen-handler slot index |
 | `item()` | `String` | namespaced item id of the placed stack |
 | `count()` | `int` | stack size |
+| `components()` | `String` | SNBT of the stack's component patch, `!id` keys for removed defaults, `{}` when none (API 11) |
 
 ## C2SCustomClickActionPacket
 
-Custom click action from a server dialog. Observe-only; the payload NBT is not exposed.
+Custom click action from a server dialog, in the configuration or play phase. Sendable since API 13; a send fails on a malformed `id` and on a `payload` that does not parse as SNBT.
 
 | Component | Type | Description |
 |---|---|---|
 | `id()` | `String` | namespaced action id |
+| `payload()` | `String?` | SNBT of the attached NBT, null when there is none (API 11) |
 
 ## C2SCustomPayloadPacket
 
-Plugin-channel message. Observe-only; the payload bytes are not exposed.
+Plugin-channel message, in the configuration or play phase. Observe-only.
 
 | Component | Type | Description |
 |---|---|---|
 | `channel()` | `String` | namespaced channel id |
+| `data()` | `byte[]` | payload bytes as written to the wire after the channel id (API 11) |
 
-## C2SDebugSubscriptionRequestPacket
+## C2SCustomQueryAnswerPacket
 
-Debug-sample subscription request. Observe-only; no components.
-
-## C2SHandSwingPacket
-
-Arm swing animation.
+Login phase: answer to a server login query. Observe-only. (API 11)
 
 | Component | Type | Description |
 |---|---|---|
-| `offhand()` | `boolean` | true swings the off hand, false the main hand |
+| `transactionId()` | `int` | id copied from the server query (API 11) |
+| `payload()` | `byte[]?` | answer bytes, null when the client did not understand the query (API 11) |
+
+## C2SDebugSubscriptionRequestPacket
+
+Debug-data subscription request. Observe-only.
+
+| Component | Type | Description |
+|---|---|---|
+| `subscriptions()` | `Set<String>` | namespaced debug subscription ids, at most 32 (API 11) |
+
+## C2SFinishConfigurationPacket
+
+Configuration phase: the client is ready to enter play; no components. Observe-only. (API 11)
+
+## C2SHelloPacket
+
+Login phase: login start. Observe-only. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `name()` | `String` | player name, at most 16 chars (API 11) |
+| `profileId()` | `String` | profile uuid string (API 11) |
 
 ## C2SJigsawGeneratingPacket
 
@@ -245,6 +327,19 @@ Keep-alive reply.
 | Component | Type | Description |
 |---|---|---|
 | `id()` | `long` | id copied from the server keep-alive |
+
+## C2SKeyPacket
+
+Login phase: the client's encryption reply. Observe-only. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `keybytes()` | `byte[]` | shared secret encrypted with the server's public key (API 13) |
+| `encryptedChallenge()` | `byte[]` | the server's challenge encrypted with its public key (API 13) |
+
+## C2SLoginAcknowledgedPacket
+
+Login phase: acknowledges login success and switches to configuration; no components. Observe-only. (API 11)
 
 ## C2SMessageAcknowledgmentPacket
 
@@ -320,6 +415,14 @@ Middle-click pick entity.
 | `entityId()` | `int` | target entity network id |
 | `includeData()` | `boolean` | copy entity data into the picked stack |
 
+## C2SPingRequestPacket
+
+Ping request, in the status or play phase; the server answers with the same value. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `time()` | `long` | value echoed back by the server, vanilla sends epoch milliseconds (API 11) |
+
 ## C2SPlayerActionPacket
 
 Block-break stage, item drop, hand swap or use-release.
@@ -353,7 +456,7 @@ Right-click on a block.
 
 | Component | Type | Description |
 |---|---|---|
-| `offhand()` | `boolean` | true uses the off hand |
+| `hand()` | `Hand` | used hand; send fails when null (API 11) |
 | `x()` | `int` | clicked block x |
 | `y()` | `int` | clicked block y |
 | `z()` | `int` | clicked block z |
@@ -362,21 +465,21 @@ Right-click on a block.
 | `hitY()` | `double` | absolute world y of the hit point |
 | `hitZ()` | `double` | absolute world z of the hit point |
 | `insideBlock()` | `boolean` | ray started inside the block shape |
+| `worldBorderHit()` | `boolean` | the ray hit the world border (API 11) |
 | `sequence()` | `int` | interaction sequence; used as-is by `send`, replaced by `sendSequenced` |
 
 ## C2SPlayerInteractEntityPacket
 
-Attack, interact or interact-at against an entity.
+Right-click on an entity; attacks are `C2SAttackPacket`.
 
 | Component | Type | Description |
 |---|---|---|
-| `entityId()` | `int` | target entity network id; send fails when it is not in the loaded world |
+| `entityId()` | `int` | target entity network id |
+| `hand()` | `Hand` | used hand; send fails when null (API 11) |
+| `hitX()` | `double` | hit x relative to the entity position (API 11) |
+| `hitY()` | `double` | hit y relative to the entity position (API 11) |
+| `hitZ()` | `double` | hit z relative to the entity position (API 11) |
 | `sneaking()` | `boolean` | player was sneaking |
-| `type()` | `InteractType` | ATTACK, INTERACT or INTERACT_AT; send fails when null |
-| `hand()` | `Hand?` | used hand, always null for ATTACK; send fails when null otherwise |
-| `hitX()` | `Double?` | hit x relative to the entity, INTERACT_AT only |
-| `hitY()` | `Double?` | hit y relative to the entity, INTERACT_AT only |
-| `hitZ()` | `Double?` | hit z relative to the entity, INTERACT_AT only |
 
 ## C2SPlayerInteractItemPacket
 
@@ -384,7 +487,7 @@ Right-click with the held item, not aimed at a block.
 
 | Component | Type | Description |
 |---|---|---|
-| `offhand()` | `boolean` | true uses the off hand |
+| `hand()` | `Hand` | used hand; send fails when null (API 11) |
 | `sequence()` | `int` | interaction sequence; used as-is by `send`, replaced by `sendSequenced` |
 | `yaw()` | `float` | yaw in degrees at use time |
 | `pitch()` | `float` | pitch in degrees at use time |
@@ -395,7 +498,15 @@ Client finished loading into the world; no components.
 
 ## C2SPlayerSessionPacket
 
-Chat session and public-key announcement. Observe-only; no components.
+Chat session and public-key announcement. Observe-only.
+
+| Component | Type | Description |
+|---|---|---|
+| `chatSession()` | `ChatSession` | session uuid, key expiry, RSA key and its Mojang signature — [Screen and chat packets](s2c-screens.md#chatsession) (API 11) |
+
+## C2SPunchPacket
+
+Arm swing sent after an attack; no components. (API 11)
 
 ## C2SQueryBlockNbtPacket
 
@@ -461,6 +572,24 @@ Resource-pack download and apply status. Observe-only.
 | `id()` | `String` | resource pack uuid string |
 | `status()` | `ResourcePackStatus` | accepted, declined, loaded or failed |
 
+## C2SSelectKnownPacks
+
+Configuration phase: data packs the client already has. Observe-only. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `knownPacks()` | `List<KnownPack>` | packs found on the client, at most 64 (API 11) |
+
+### KnownPack
+
+Shared with `S2CSelectKnownPacks` (API 11).
+
+| Component | Type | Description |
+|---|---|---|
+| `namespace()` | `String` | pack namespace, `minecraft` for vanilla packs (API 11) |
+| `id()` | `String` | pack id (API 11) |
+| `version()` | `String` | pack version string (API 11) |
+
 ## C2SSelectMerchantTradePacket
 
 Villager trade selection.
@@ -476,6 +605,21 @@ Hotbar slot selection.
 | Component | Type | Description |
 |---|---|---|
 | `slot()` | `int` | hotbar index 0..8; send fails outside that range |
+
+## C2SSetGameRulePacket
+
+Game rule edits from the in-world game rules screen. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `entries()` | `List<Entry>` | changed rules; send fails on a null entry, value or unparseable id (API 11) |
+
+### Entry
+
+| Component | Type | Description |
+|---|---|---|
+| `gameRule()` | `String` | namespaced game rule id (API 11) |
+| `value()` | `String` | new value as text (API 11) |
 
 ## C2SSetTestBlockPacket
 
@@ -499,6 +643,14 @@ Crafter slot enabled or disabled.
 | `screenHandlerId()` | `int` | screen handler sync id |
 | `newState()` | `boolean` | true enables the slot |
 
+## C2SSpectatorActionPacket
+
+Spectator click on an entity. (API 11)
+
+| Component | Type | Description |
+|---|---|---|
+| `spectateEntityId()` | `Integer?` | entity to spectate through, null sends a click with no target (API 11) |
+
 ## C2SSpectatorTeleportPacket
 
 Spectator teleport to a player by uuid.
@@ -507,6 +659,10 @@ Spectator teleport to a player by uuid.
 |---|---|---|
 | `uuid()` | `String` | target player uuid string; send fails when null or unparseable |
 
+## C2SStatusRequestPacket
+
+Status phase: server-list status request; no components. Observe-only. (API 11)
+
 ## C2STeleportConfirmPacket
 
 Confirms a teleport id from `S2CPlayerPositionLookPacket`.
@@ -514,10 +670,15 @@ Confirms a teleport id from `S2CPlayerPositionLookPacket`.
 | Component | Type | Description |
 |---|---|---|
 | `teleportId()` | `int` | id copied from the server teleport |
+| `x()` | `double` | player x after the teleport (API 11) |
+| `y()` | `double` | player y after the teleport (API 11) |
+| `z()` | `double` | player z after the teleport (API 11) |
+| `yaw()` | `float` | player yaw in degrees after the teleport (API 11) |
+| `pitch()` | `float` | player pitch in degrees after the teleport (API 11) |
 
 ## C2STestInstanceBlockActionPacket
 
-Button pressed on a test instance block. Observe-only.
+Button pressed on a test instance block, with the block's edited settings. Observe-only.
 
 | Component | Type | Description |
 |---|---|---|
@@ -525,6 +686,14 @@ Button pressed on a test instance block. Observe-only.
 | `y()` | `int` | test instance block y |
 | `z()` | `int` | test instance block z |
 | `action()` | `TestInstanceBlockAction` | which button was pressed |
+| `test()` | `String?` | namespaced test instance id, null when none is set (API 11) |
+| `sizeX()` | `int` | test area size x in blocks (API 11) |
+| `sizeY()` | `int` | test area size y in blocks (API 11) |
+| `sizeZ()` | `int` | test area size z in blocks (API 11) |
+| `rotation()` | `BlockRotation` | test structure rotation (API 11) |
+| `ignoreEntities()` | `boolean` | exclude entities from the test structure (API 11) |
+| `status()` | `TestInstanceBlockStatus` | test run state (API 11) |
+| `errorMessage()` | `Text?` | last error, null when none (API 11) |
 
 ## C2SUpdateBeaconPacket
 

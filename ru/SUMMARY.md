@@ -39,6 +39,7 @@
     * [Пакеты сущностей](actions/packets/s2c-entities.md)
     * [Пакеты мира](actions/packets/s2c-world.md)
     * [Пакеты экранов и чата](actions/packets/s2c-screens.md)
+    * [Пакеты соединения](actions/packets/s2c-connection.md)
     * [Перечисления пакетов](actions/packets/enums.md)
   * [Предсказание](actions/prediction.md)
 

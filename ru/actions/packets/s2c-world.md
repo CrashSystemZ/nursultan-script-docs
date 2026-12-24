@@ -12,6 +12,18 @@ on<PacketReceiveEvent> { e ->
 }
 ```
 
+## S2CAddTransientBlockPacket
+
+Блок, который клиент показывает недолго, в мир он не ставится (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `x()` | `int` | x блока (API 11) |
+| `y()` | `int` | y блока (API 11) |
+| `z()` | `int` | z блока (API 11) |
+| `block()` | `String` | id показанного блока с неймспейсом (API 11) |
+| `state()` | `String` | полное состояние блока, например `minecraft:oak_stairs[facing=north]` (API 11) |
+
 ## S2CBlockBreakingProgressPacket
 
 Полоса разрушения блока, который ломает другая сущность.
@@ -51,7 +63,7 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CBlockUpdatePacket
 
-Смена одного блока; из состояния доступен только id блока.
+Смена одного блока.
 
 | Поле | Тип | Описание |
 |---|---|---|
@@ -59,29 +71,70 @@ on<PacketReceiveEvent> { e ->
 | `y()` | `int` | y блока |
 | `z()` | `int` | z блока |
 | `block()` | `String` | id нового блока с неймспейсом |
+| `state()` | `String` | полное состояние блока, например `minecraft:oak_stairs[facing=north]` (API 11) |
 
 ## S2CBlockValueDebugPacket
 
-Отладочная отправка значения блока; сама нагрузка не раскрыта.
+Отладочная отправка значения блока.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `x()` | `int` | x блока |
 | `y()` | `int` | y блока |
 | `z()` | `int` | z блока |
+| `subscription()` | `String` | id отладочной подписки с неймспейсом (API 11) |
+| `value()` | `byte[]?` | значение в сетевой кодировке подписки, null — удаление (API 11) |
 
 ## S2CChunkBiomeDataPacket
 
-Повторная отправка только биомов чанка; полей нет.
+Повторная отправка только биомов загруженных чанков.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `chunkBiomeData()` | `List<ChunkBiomeData>` | по записи на каждый присланный чанк (API 11) |
+
+### S2CChunkBiomeDataPacket.ChunkBiomeData
+
+Биомы одного чанка (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `chunkX()` | `int` | x чанка, блоки/16 (API 11) |
+| `chunkZ()` | `int` | z чанка, блоки/16 (API 11) |
+| `buffer()` | `byte[]` | сырые палитры биомов всех секций, снизу вверх (API 11) |
 
 ## S2CChunkDataPacket
 
-Полная отправка чанка; секции, блок-сущности, карты высот и свет не раскрыты.
+Полная отправка чанка вместе со светом.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `chunkX()` | `int` | x чанка, блоки/16 |
 | `chunkZ()` | `int` | z чанка, блоки/16 |
+| `chunkData()` | `ChunkData` | карты высот, секции и блок-сущности (API 11) |
+| `lightData()` | `LightUpdateData` | свет чанка — [LightUpdateData](#lightupdatedata) (API 11) |
+
+### S2CChunkDataPacket.ChunkData
+
+Содержимое чанка (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `heightmaps()` | `Map<HeightmapType, long[]>` | упакованные карты высот для клиента — [Перечисления пакетов](enums.md) (API 11) |
+| `buffer()` | `byte[]` | сырые сериализованные секции, снизу вверх (API 11) |
+| `blockEntities()` | `List<BlockEntityInfo>` | блок-сущности чанка (API 11) |
+
+### S2CChunkDataPacket.BlockEntityInfo
+
+Одна блок-сущность из отправки чанка (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `x()` | `int` | абсолютный x блока (API 11) |
+| `y()` | `int` | абсолютный y блока (API 11) |
+| `z()` | `int` | абсолютный z блока (API 11) |
+| `type()` | `String` | id типа блок-сущности с неймспейсом (API 11) |
+| `nbt()` | `String` | SNBT-нагрузка, `""` когда её в пакете не было (API 11) |
 
 ## S2CChunkDeltaUpdatePacket
 
@@ -89,6 +142,9 @@ on<PacketReceiveEvent> { e ->
 
 | Поле | Тип | Описание |
 |---|---|---|
+| `sectionX()` | `int` | x секции, блоки/16 (API 11) |
+| `sectionY()` | `int` | y секции, блоки/16 (API 11) |
+| `sectionZ()` | `int` | z секции, блоки/16 (API 11) |
 | `blocks()` | `List<BlockChange>` | изменённые блоки, позиции уже абсолютные |
 
 ### S2CChunkDeltaUpdatePacket.BlockChange
@@ -101,6 +157,7 @@ on<PacketReceiveEvent> { e ->
 | `y()` | `int` | абсолютный y блока |
 | `z()` | `int` | абсолютный z блока |
 | `block()` | `String` | id нового блока с неймспейсом |
+| `state()` | `String` | полное состояние блока, например `minecraft:oak_stairs[facing=north]` (API 11) |
 | `air()` | `boolean` | новое состояние — воздух |
 
 ## S2CChunkLoadDistancePacket
@@ -130,12 +187,14 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CChunkValueDebugPacket
 
-Отладочная отправка значения чанка; сама нагрузка не раскрыта.
+Отладочная отправка значения чанка.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `chunkX()` | `int` | x чанка |
 | `chunkZ()` | `int` | z чанка |
+| `subscription()` | `String` | id отладочной подписки с неймспейсом (API 11) |
+| `value()` | `byte[]?` | значение в сетевой кодировке подписки, null — удаление (API 11) |
 
 ## S2CDifficultyPacket
 
@@ -148,7 +207,7 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CExplosionPacket
 
-Эффект взрыва; тип частиц, звук и список разрушенных блоков не раскрыты.
+Эффект взрыва и отбрасывание игрока.
 
 | Поле | Тип | Описание |
 |---|---|---|
@@ -157,9 +216,27 @@ on<PacketReceiveEvent> { e ->
 | `z()` | `double` | z центра взрыва в блоках |
 | `radius()` | `float` | радиус взрыва в блоках |
 | `blockCount()` | `int` | сколько блоков разрушено |
-| `knockbackX()` | `double` | отбрасывание игрока по x в блоках/тик, 0 если его нет |
-| `knockbackY()` | `double` | отбрасывание игрока по y в блоках/тик, 0 если его нет |
-| `knockbackZ()` | `double` | отбрасывание игрока по z в блоках/тик, 0 если его нет |
+| `playerKnockbackX()` | `Double?` | прибавка к скорости игрока по x, блоки за тик, null без отбрасывания (API 13) |
+| `playerKnockbackY()` | `Double?` | прибавка к скорости игрока по y, блоки за тик, null без отбрасывания (API 13) |
+| `playerKnockbackZ()` | `Double?` | прибавка к скорости игрока по z, блоки за тик, null без отбрасывания (API 13) |
+| `explosionParticle()` | `String` | тип частицы в центре (API 11) |
+| `explosionParticleOptions()` | `String` | частица в центре в SNBT, вместе с `type` (API 11) |
+| `explosionSound()` | `String` | id звукового события (API 11) |
+| `explosionSoundRange()` | `Float?` | фиксированная дальность слышимости в блоках, null — по громкости (API 11) |
+| `blockParticles()` | `List<ExplosionParticleInfo>` | взвешенный набор частиц разрушенных блоков (API 11) |
+| `playSound()` | `boolean` | клиент проигрывает звук взрыва (API 13) |
+
+### S2CExplosionPacket.ExplosionParticleInfo
+
+Одна взвешенная запись набора частиц блоков (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `particle()` | `String` | тип частицы с неймспейсом (API 11) |
+| `particleOptions()` | `String` | частица в SNBT, вместе с `type` (API 11) |
+| `scaling()` | `float` | масштаб разлёта, 1.0 — норма (API 11) |
+| `speed()` | `float` | множитель скорости, 1.0 — норма (API 11) |
+| `weight()` | `int` | вес при выборе из набора (API 11) |
 
 ## S2CGameJoinPacket
 
@@ -176,15 +253,28 @@ on<PacketReceiveEvent> { e ->
 | `reducedDebugInfo()` | `boolean` | экран F3 урезан |
 | `showDeathScreen()` | `boolean` | показывать экран смерти вместо мгновенного респавна |
 | `doLimitedCrafting()` | `boolean` | крафт требует разблокировки в книге рецептов |
+| `spawnInfo()` | `CommonPlayerSpawnInfo` | измерение и режим игры — [CommonPlayerSpawnInfo](#commonplayerspawninfo) (API 11) |
+| `onlineMode()` | `boolean` | сервер проверяет игроков через Mojang (API 11) |
 | `enforcesSecureChat()` | `boolean` | сервер требует подписанный чат |
 
-## S2CGameStateChangePacket
+## S2CGameRuleValuesPacket
 
-Значение смены игрового состояния; причина не раскрыта, поэтому одно значение неоднозначно.
+Значения игровых правил для экрана правил в мире (API 11).
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `value()` | `float` | зависит от причины: id режима, сила дождя 0..1, id демо-экрана |
+| `values()` | `Map<String, String>` | id игрового правила с неймспейсом → значение текстом (API 11) |
+
+## S2CGameStateChangePacket
+
+Смена игрового состояния: погода, режим игры, титры, демо, правила респавна.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `event()` | `int` | ванильный id события 0..13 (API 11) |
+| `value()` | `float` | зависит от события: id режима, сила дождя 0..1, id демо-экрана |
+
+Id событий: 0 нет точки возрождения, 1 начался дождь, 2 дождь кончился, 3 смена режима игры, 4 победа, 5 демо-событие, 6 звук попадания стрелы, 7 сила дождя, 8 сила грозы, 9 укол иглобрюха, 10 эффект древнего стража, 11 мгновенный респавн, 12 ограниченный крафт, 13 начало загрузки чанков уровня.
 
 ## S2CGameTestHighlightPosPacket
 
@@ -201,39 +291,73 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CLightUpdatePacket
 
-Данные света чанка; сами массивы не раскрыты.
+Обновление света одной колонки чанка.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `chunkX()` | `int` | x чанка |
 | `chunkZ()` | `int` | z чанка |
+| `lightData()` | `LightUpdateData` | изменённые секции света — [LightUpdateData](#lightupdatedata) (API 11) |
 
 ## S2CMapUpdatePacket
 
-Обновление заполненной карты; пиксели, значки и обновлённый прямоугольник не раскрыты.
+Обновление заполненной карты.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `mapId()` | `int` | числовой id карты |
 | `scale()` | `byte` | масштаб 0..4, 0 — один блок на пиксель |
 | `locked()` | `boolean` | закреплена в картографическом столе |
+| `decorations()` | `List<MapDecoration>?` | полный список значков, null оставляет текущие (API 11) |
+| `colorPatch()` | `MapPatch?` | изменённый прямоугольник пикселей, null если пиксели не менялись (API 11) |
 
-## S2CParticlePacket
+### S2CMapUpdatePacket.MapDecoration
 
-Запрос на спавн частиц; тип частицы и её параметры не раскрыты.
+Один значок на карте (API 11).
 
 | Поле | Тип | Описание |
 |---|---|---|
+| `type()` | `String` | id типа значка с неймспейсом (API 11) |
+| `x()` | `byte` | x значка, -128..127 по всей карте (API 11) |
+| `y()` | `byte` | y значка, -128..127 по всей карте (API 11) |
+| `rot()` | `byte` | поворот 0..15 шагами по 22.5 градуса (API 11) |
+| `name()` | `Text?` | подпись, null без имени (API 11) |
+
+### S2CMapUpdatePacket.MapPatch
+
+Прямоугольник пикселей карты (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `startX()` | `int` | левый столбец пикселей, 0..127 (API 11) |
+| `startY()` | `int` | верхняя строка пикселей, 0..127 (API 11) |
+| `width()` | `int` | ширина прямоугольника в пикселях (API 11) |
+| `height()` | `int` | высота прямоугольника в пикселях (API 11) |
+| `mapColors()` | `byte[]` | id цветов карты построчно, ширина × высота (API 11) |
+
+## S2CParticlePacket
+
+Запрос на спавн частиц.
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `particle()` | `String` | id типа частицы с неймспейсом (API 11) |
+| `particleOptions()` | `String` | частица в SNBT, вместе с `type` (API 11) |
+| `forceSpawn()` | `boolean` | игнорирует клиентский лимит дальности частиц |
+| `important()` | `boolean` | спавнится даже на минимальной настройке частиц |
 | `x()` | `double` | x центра спавна в блоках |
 | `y()` | `double` | y центра спавна в блоках |
 | `z()` | `double` | z центра спавна в блоках |
-| `offsetX()` | `float` | гауссов разброс по x в блоках |
-| `offsetY()` | `float` | гауссов разброс по y в блоках |
-| `offsetZ()` | `float` | гауссов разброс по z в блоках |
-| `speed()` | `float` | множитель скорости частиц |
-| `count()` | `int` | количество частиц; 0 превращает разбросы в скорость |
-| `forceSpawn()` | `boolean` | игнорирует клиентский лимит дальности частиц |
-| `important()` | `boolean` | спавнится даже на минимальной настройке частиц |
+| `offsetX()` | `float` | разброс по x в блоках |
+| `offsetY()` | `float` | разброс по y в блоках |
+| `offsetZ()` | `float` | разброс по z в блоках |
+| `maxSpeedX()` | `float` | предел скорости по x в блоках за тик (API 11) |
+| `maxSpeedY()` | `float` | предел скорости по y в блоках за тик (API 11) |
+| `maxSpeedZ()` | `float` | предел скорости по z в блоках за тик (API 11) |
+| `count()` | `int` | количество частиц; при 0 одна со скоростью разброс × предел |
+| `randomizationType()` | `ParticleRandomizationType?` | как разыгрываются разброс и скорость — [Перечисления пакетов](enums.md) (API 11) |
+
+`DEFAULT` берёт гауссов разброс и гауссову скорость; альтернативные типы берут равномерный разброс 0..offset и предел скорости как есть, а `ALTERNATIVE_WITH_SPEED` ещё умножает его на равномерное 0..1.
 
 ## S2CPlaySoundFromEntityPacket
 
@@ -242,6 +366,7 @@ on<PacketReceiveEvent> { e ->
 | Поле | Тип | Описание |
 |---|---|---|
 | `sound()` | `String` | id звукового события с неймспейсом |
+| `soundRange()` | `Float?` | фиксированная дальность слышимости в блоках, null — по громкости (API 11) |
 | `category()` | `SoundCategory?` | канал микшера, null при несопоставленной константе |
 | `entityId()` | `int` | сетевой id сущности-источника |
 | `volume()` | `float` | множитель громкости, 1.0 — норма |
@@ -255,6 +380,7 @@ on<PacketReceiveEvent> { e ->
 | Поле | Тип | Описание |
 |---|---|---|
 | `sound()` | `String` | id звукового события с неймспейсом |
+| `soundRange()` | `Float?` | фиксированная дальность слышимости в блоках, null — по громкости (API 11) |
 | `category()` | `SoundCategory?` | канал микшера, null при несопоставленной константе |
 | `x()` | `double` | x звука в блоках, на проводе — фикс. точка 1/8 блока |
 | `y()` | `double` | y звука в блоках |
@@ -290,7 +416,7 @@ on<PacketReceiveEvent> { e ->
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `status()` | `String` | текстовое сообщение о состоянии |
+| `status()` | `Text` | сообщение о состоянии (API 11) |
 | `sizeX()` | `Integer?` | размер тестовой зоны по x в блоках, null если размера нет |
 | `sizeY()` | `Integer?` | размер тестовой зоны по y в блоках, null если размера нет |
 | `sizeZ()` | `Integer?` | размер тестовой зоны по z в блоках, null если размера нет |
@@ -323,11 +449,22 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CWaypointPacket
 
-Изменение вейпоинта локатор-бара; id вейпоинта и его данные не раскрыты.
+Изменение вейпоинта локатор-бара.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `operation()` | `WaypointOperation?` | отслеживать, обновить или снять, null при несопоставлении |
+| `uuid()` | `String?` | uuid вейпоинта, null если id задан именем (API 11) |
+| `name()` | `String?` | id вейпоинта именем, null если задан uuid (API 11) |
+| `iconStyle()` | `String` | id стиля вейпоинта с неймспейсом (API 11) |
+| `iconColor()` | `Integer?` | цвет значка в RGB, null — цвет по умолчанию (API 11) |
+| `type()` | `TrackedWaypointType` | какие поля позиции заполнены — [Перечисления пакетов](enums.md) (API 11) |
+| `x()` | `Integer?` | x блока, есть у `VEC3I` (API 11) |
+| `y()` | `Integer?` | y блока, есть у `VEC3I` (API 11) |
+| `z()` | `Integer?` | z блока, есть у `VEC3I` (API 11) |
+| `chunkX()` | `Integer?` | x чанка, есть у `CHUNK` (API 11) |
+| `chunkZ()` | `Integer?` | z чанка, есть у `CHUNK` (API 11) |
+| `angle()` | `Float?` | азимут в радианах, есть у `AZIMUTH` (API 11) |
 
 ## S2CWorldBorderCenterChangedPacket
 
@@ -348,10 +485,10 @@ on<PacketReceiveEvent> { e ->
 | `centerZ()` | `double` | z центра границы в блоках |
 | `size()` | `double` | текущий диаметр границы в блоках |
 | `sizeLerpTarget()` | `double` | целевой диаметр границы в блоках |
-| `sizeLerpTime()` | `long` | длительность интерполяции в миллисекундах |
+| `sizeLerpTime()` | `long` | длительность интерполяции в тиках |
 | `maxRadius()` | `int` | абсолютный предел границы мира в блоках |
 | `warningBlocks()` | `int` | дистанция предупреждающей заливки в блоках |
-| `warningTime()` | `int` | запас времени предупреждения в секундах |
+| `warningTime()` | `int` | запас времени предупреждения в тиках |
 
 ## S2CWorldBorderInterpolateSizePacket
 
@@ -361,7 +498,7 @@ on<PacketReceiveEvent> { e ->
 |---|---|---|
 | `size()` | `double` | текущий диаметр в блоках |
 | `sizeLerpTarget()` | `double` | целевой диаметр в блоках |
-| `sizeLerpTime()` | `long` | длительность интерполяции в миллисекундах |
+| `sizeLerpTime()` | `long` | длительность интерполяции в тиках |
 
 ## S2CWorldBorderSizeChangedPacket
 
@@ -385,7 +522,7 @@ on<PacketReceiveEvent> { e ->
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `warningTime()` | `int` | запас времени предупреждения в секундах |
+| `warningTime()` | `int` | запас времени предупреждения в тиках |
 
 ## S2CWorldEventPacket
 
@@ -402,10 +539,62 @@ on<PacketReceiveEvent> { e ->
 
 ## S2CWorldTimeUpdatePacket
 
-Синхронизация времени мира.
+Синхронизация времени мира: игровое время и изменившиеся часы мира.
 
 | Поле | Тип | Описание |
 |---|---|---|
 | `time()` | `long` | общий возраст мира в тиках |
-| `timeOfDay()` | `long` | время суток в тиках, 0..23999 за день |
-| `tickDayTime()` | `boolean` | смена дня и ночи идёт (`doDaylightCycle`) |
+| `clockUpdates()` | `Map<String, ClockNetworkState>` | id часов мира с неймспейсом → их состояние, например `minecraft:overworld` (API 11) |
+
+### S2CWorldTimeUpdatePacket.ClockNetworkState
+
+Состояние одних часов мира (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `totalTicks()` | `long` | время часов в тиках (API 11) |
+| `partialTick()` | `float` | доля текущего тика, 0..1 (API 11) |
+| `rate()` | `float` | тиков часов за игровой тик, 0 — пауза (API 11) |
+
+## CommonPlayerSpawnInfo
+
+Измерение и режим игры при входе и респавне; поле `S2CGameJoinPacket` и `S2CPlayerRespawnPacket` (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `dimensionType()` | `String` | id типа измерения с неймспейсом (API 11) |
+| `dimension()` | `String` | id измерения с неймспейсом (API 11) |
+| `seed()` | `long` | хешированный сид мира (API 13) |
+| `gameMode()` | `GameMode?` | текущий режим игры, null при несопоставленной константе (API 11) |
+| `previousGameMode()` | `GameMode?` | режим до последней смены, null если его нет (API 11) |
+| `isDebug()` | `boolean` | отладочный мир (API 13) |
+| `isFlat()` | `boolean` | суперплоский мир (API 11) |
+| `lastDeathLocation()` | `GlobalPos?` | место последней смерти, null если смертей не было (API 11) |
+| `portalCooldown()` | `int` | остаток перезарядки портала в тиках (API 11) |
+| `seaLevel()` | `int` | y уровня моря в измерении (API 11) |
+
+## GlobalPos
+
+Позиция блока в конкретном измерении (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `dimension()` | `String` | id измерения с неймспейсом (API 11) |
+| `x()` | `int` | x блока (API 11) |
+| `y()` | `int` | y блока (API 11) |
+| `z()` | `int` | z блока (API 11) |
+
+## LightUpdateData
+
+Секции света одной колонки чанка; поле `S2CChunkDataPacket` и `S2CLightUpdatePacket` (API 11).
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `skyYMask()` | `BitSet` | секции света, для которых пришёл свет неба (API 11) |
+| `blockYMask()` | `BitSet` | секции света, для которых пришёл свет блоков (API 11) |
+| `emptySkyYMask()` | `BitSet` | секции света, где свет неба весь нулевой (API 11) |
+| `emptyBlockYMask()` | `BitSet` | секции света, где свет блоков весь нулевой (API 11) |
+| `skyUpdates()` | `List<byte[]>` | массивы полубайтов по 2048 байт, по одному на бит `skyYMask` (API 11) |
+| `blockUpdates()` | `List<byte[]>` | массивы полубайтов по 2048 байт, по одному на бит `blockYMask` (API 11) |
+
+Бит 0 каждой маски — секция света сразу под нижней секцией блоков мира.

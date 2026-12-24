@@ -18,9 +18,9 @@ onEnable { lastSent = 0L }
 
 on<PacketReceiveEvent> { e ->
     val text = when (val packet = e.packet()) {
-        is S2CGameMessagePacket -> if (packet.overlay()) null else packet.content()
-        is S2CProfilelessChatMessagePacket -> packet.message()
-        is S2CChatMessagePacket -> packet.unsignedContent()
+        is S2CGameMessagePacket -> if (packet.overlay()) null else packet.content().string()
+        is S2CProfilelessChatMessagePacket -> packet.message().string()
+        is S2CChatMessagePacket -> packet.unsignedContent()?.string()
         else -> null
     }
     if (text == null || !text.contains(PREFIX) || !text.contains(TRIGGER)) return@on

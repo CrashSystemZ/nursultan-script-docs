@@ -1,32 +1,51 @@
 # Перечисления пакетов
 
-34 перечисления, 180 констант — типы полей записей пакетов из раздела [Пакеты](../packets.md). Сопоставление идёт по имени константы в обе стороны: ванильная константа без пары здесь декодируется в `null`, а константа без ванильной пары срывает отправку.
+46 перечислений, 234 константы — типы полей записей пакетов из раздела [Пакеты](../packets.md). Сопоставление идёт по имени константы в обе стороны: ванильная константа без пары здесь декодируется в `null`, а константа без ванильной пары срывает отправку.
 
 ```kotlin
 on<PacketSendEvent> { e ->
     val packet = e.packet()
-    if (packet !is C2SPlayerInteractEntityPacket) return@on
-    if (packet.type() == InteractType.ATTACK) {
-        log.info("атака по сущности ${packet.entityId()}")
+    if (packet !is C2SPlayerActionPacket) return@on
+    if (packet.action() == PlayerAction.CHANGE_DESTROY_DIRECTION) {
+        log.info("копаемая грань сменилась на ${packet.side()}")
     }
 }
 ```
 
 Внутри поля `List<...>` несопоставленная константа выбрасывается из списка, а не превращается в `null`.
-`InteractType` — единственное исключение из сопоставления по имени: он собирается через ванильный визитор `PlayerInteractEntityC2SPacket.Handler` при декодировании и разбирается по ветвям при отправке.
 
 ## AdvancementTabAction
 
-Поле `C2SAdvancementTabPacket`, ваниль `AdvancementTabC2SPacket.Action`. Только на приём — у этого пакета нет билдера отправки.
+Поле `C2SAdvancementTabPacket`, ваниль `ServerboundSeenAdvancementsPacket.Action`. Только на приём — у этого пакета нет билдера отправки.
 
 | Константа | Описание |
 |---|---|
 | `OPENED_TAB` | открыта вкладка достижений |
 | `CLOSED_SCREEN` | экран достижений закрыт |
 
+## AdvancementType
+
+Поле `S2CAdvancementUpdatePacket.Display`, ваниль `net.minecraft.advancements.AdvancementType`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `TASK` | обычная рамка, зелёный заголовок (API 11) |
+| `CHALLENGE` | рамка с шипами, фиолетовый заголовок (API 11) |
+| `GOAL` | скруглённая рамка, зелёный заголовок (API 11) |
+
+## AttributeModifierOperation
+
+Поле `S2CEntityAttributesPacket.Modifier`, ваниль `AttributeModifier.Operation`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `ADD_VALUE` | прибавляет величину к базе (API 11) |
+| `ADD_MULTIPLIED_BASE` | прибавляет величину × базу после всех `ADD_VALUE` (API 11) |
+| `ADD_MULTIPLIED_TOTAL` | умножает итог на 1 + величину, применяется последним (API 11) |
+
 ## BlockMirror
 
-Поле `C2SUpdateStructureBlockPacket`, ваниль `net.minecraft.util.BlockMirror`.
+Поле `C2SUpdateStructureBlockPacket`, ваниль `net.minecraft.world.level.block.Mirror`.
 
 | Константа | Описание |
 |---|---|
@@ -36,7 +55,7 @@ on<PacketSendEvent> { e ->
 
 ## BlockRotation
 
-Поле `C2SUpdateStructureBlockPacket`, ваниль `net.minecraft.util.BlockRotation`.
+Поле `C2SUpdateStructureBlockPacket` и `C2STestInstanceBlockActionPacket` (API 11), ваниль `net.minecraft.world.level.block.Rotation`.
 
 | Константа | Описание |
 |---|---|
@@ -47,7 +66,7 @@ on<PacketSendEvent> { e ->
 
 ## BossBarAction
 
-Поле `S2CBossBarPacket`, ваниль `BossBarS2CPacket.Type`.
+Поле `S2CBossBarPacket`, ваниль `ClientboundBossEventPacket.OperationType`.
 
 | Константа | Описание |
 |---|---|
@@ -58,9 +77,35 @@ on<PacketSendEvent> { e ->
 | `UPDATE_STYLE` | изменились цвет полосы и деление на насечки |
 | `UPDATE_PROPERTIES` | изменились флаги затемнения неба, музыки дракона и тумана |
 
+## BossBarColor
+
+Поле `S2CBossBarPacket`, ваниль `BossEvent.BossBarColor`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `PINK` | розовая полоса (API 11) |
+| `BLUE` | синяя полоса (API 11) |
+| `RED` | красная полоса (API 11) |
+| `GREEN` | зелёная полоса (API 11) |
+| `YELLOW` | жёлтая полоса (API 11) |
+| `PURPLE` | фиолетовая полоса (API 11) |
+| `WHITE` | белая полоса (API 11) |
+
+## BossBarOverlay
+
+Поле `S2CBossBarPacket`, ваниль `BossEvent.BossBarOverlay`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `PROGRESS` | сплошная полоса (API 11) |
+| `NOTCHED_6` | 6 делений (API 11) |
+| `NOTCHED_10` | 10 делений (API 11) |
+| `NOTCHED_12` | 12 делений (API 11) |
+| `NOTCHED_20` | 20 делений (API 11) |
+
 ## ChatSuggestionAction
 
-Поле `S2CChatSuggestionsPacket`, ваниль `ChatSuggestionsS2CPacket.Action`.
+Поле `S2CChatSuggestionsPacket`, ваниль `ClientboundCustomChatCompletionsPacket.Action`.
 
 | Константа | Описание |
 |---|---|
@@ -70,7 +115,7 @@ on<PacketSendEvent> { e ->
 
 ## ChatVisibility
 
-Поле `C2SClientOptionsPacket`, ваниль `net.minecraft.network.message.ChatVisibility`.
+Поле `C2SClientOptionsPacket`, ваниль `net.minecraft.world.entity.player.ChatVisiblity`.
 
 | Константа | Описание |
 |---|---|
@@ -80,7 +125,7 @@ on<PacketSendEvent> { e ->
 
 ## ClientCommand
 
-Поле `C2SClientCommandPacket`, ваниль `ClientCommandC2SPacket.Mode`.
+Поле `C2SClientCommandPacket`, ваниль `ServerboundPlayerCommandPacket.Action`.
 
 | Константа | Описание |
 |---|---|
@@ -92,20 +137,31 @@ on<PacketSendEvent> { e ->
 | `OPEN_INVENTORY` | открыть инвентарь ездового животного |
 | `START_FALL_FLYING` | начать полёт на элитрах |
 
-Билдер отправки подставляет в пакет локального игрока, поэтому без `game.player()` отправка не проходит.
+Билдер отправки ищет `entityId` пакета в загруженном мире, поэтому без этой сущности отправка не проходит (API 11).
+
+## ClientIntent
+
+Поле `C2SClientIntentionPacket`, ваниль `net.minecraft.network.protocol.handshake.ClientIntent`. Только на приём — у этого пакета нет билдера отправки. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `STATUS` | пинг статуса для списка серверов, id в сети 1 (API 11) |
+| `LOGIN` | вход в игру, id в сети 2 (API 11) |
+| `TRANSFER` | вход после переноса с другого сервера, id в сети 3 (API 11) |
 
 ## ClientStatus
 
-Поле `C2SClientStatusPacket`, ваниль `ClientStatusC2SPacket.Mode`.
+Поле `C2SClientStatusPacket`, ваниль `ServerboundClientCommandPacket.Action`.
 
 | Константа | Описание |
 |---|---|
 | `PERFORM_RESPAWN` | возродиться после смерти |
 | `REQUEST_STATS` | запросить данные экрана статистики |
+| `REQUEST_GAMERULE_VALUES` | запросить текущие значения игровых правил для экрана правил (API 11) |
 
 ## CommandBlockType
 
-Поле `C2SUpdateCommandBlockPacket`, ваниль `CommandBlockBlockEntity.Type`.
+Поле `C2SUpdateCommandBlockPacket`, ваниль `CommandBlockEntity.Mode`.
 
 | Константа | Описание |
 |---|---|
@@ -115,7 +171,7 @@ on<PacketSendEvent> { e ->
 
 ## DebugSampleType
 
-Поле `S2CDebugSamplePacket`, ваниль `net.minecraft.util.profiler.DebugSampleType`.
+Поле `S2CDebugSamplePacket`, ваниль `net.minecraft.util.debugchart.RemoteDebugSampleType`.
 
 | Константа | Описание |
 |---|---|
@@ -134,64 +190,92 @@ on<PacketSendEvent> { e ->
 
 ## EntityAnchor
 
-Поле `S2CLookAtPacket`, ваниль `EntityAnchorArgumentType.EntityAnchor`.
+Поле `S2CLookAtPacket`, ваниль `EntityAnchorArgument.Anchor`.
 
 | Константа | Описание |
 |---|---|
 | `FEET` | точка у ног сущности, смещение по y 0 |
 | `EYES` | точка на высоте глаз сущности |
 
-## Formatting
+## EquipmentSlot
 
-Цвет команды в `S2CTeamPacket`, ваниль `net.minecraft.util.Formatting`.
-
-| Константа | Описание |
-|---|---|
-| `BLACK` | цвет, код `0` |
-| `DARK_BLUE` | цвет, код `1` |
-| `DARK_GREEN` | цвет, код `2` |
-| `DARK_AQUA` | цвет, код `3` |
-| `DARK_RED` | цвет, код `4` |
-| `DARK_PURPLE` | цвет, код `5` |
-| `GOLD` | цвет, код `6` |
-| `GRAY` | цвет, код `7` |
-| `DARK_GRAY` | цвет, код `8` |
-| `BLUE` | цвет, код `9` |
-| `GREEN` | цвет, код `a` |
-| `AQUA` | цвет, код `b` |
-| `RED` | цвет, код `c` |
-| `LIGHT_PURPLE` | цвет, код `d` |
-| `YELLOW` | цвет, код `e` |
-| `WHITE` | цвет, код `f` |
-| `OBFUSCATED` | стиль, код `k` |
-| `BOLD` | стиль, код `l` |
-| `STRIKETHROUGH` | стиль, код `m` |
-| `UNDERLINE` | стиль, код `n` |
-| `ITALIC` | стиль, код `o` |
-| `RESET` | стиль, код `r`; как цвет команды означает «без цвета» |
-
-## InteractType
-
-Какой из трёх вариантов несёт `C2SPlayerInteractEntityPacket`; собирается через ванильный визитор, а не по имени.
+Поле `S2CEntityEquipmentUpdatePacket.Equipment`, ваниль `net.minecraft.world.entity.EquipmentSlot`. (API 11)
 
 | Константа | Описание |
 |---|---|
-| `INTERACT` | ПКМ по сущности; `hand` задан, координаты попадания null |
-| `INTERACT_AT` | ПКМ в точку сущности; `hand` и координаты попадания заданы |
-| `ATTACK` | ЛКМ, атака; `hand` и координаты попадания null |
+| `MAINHAND` | основная рука (API 11) |
+| `OFFHAND` | вторая рука (API 11) |
+| `FEET` | слот ботинок (API 11) |
+| `LEGS` | слот поножей (API 11) |
+| `CHEST` | слот нагрудника (API 11) |
+| `HEAD` | слот шлема (API 11) |
+| `BODY` | слот тела, броня животных (API 11) |
+| `SADDLE` | слот седла (API 11) |
+
+## FilterMaskType
+
+Поле `FilterMask` в `S2CChatMessagePacket`, ваниль `FilterMask.Type`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `PASS_THROUGH` | ничего не отфильтровано (API 11) |
+| `FULLY_FILTERED` | сообщение скрыто целиком (API 11) |
+| `PARTIALLY_FILTERED` | скрыты символы из `mask()` (API 11) |
+
+## HeightmapType
+
+Ключ `S2CChunkDataPacket.ChunkData.heightmaps()`, ваниль `Heightmap.Types`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `WORLD_SURFACE_WG` | самый высокий не-воздух, только при генерации (API 11) |
+| `WORLD_SURFACE` | самый высокий не-воздух (API 11) |
+| `OCEAN_FLOOR_WG` | самый высокий твёрдый блок, мешающий движению, только при генерации (API 11) |
+| `OCEAN_FLOOR` | самый высокий твёрдый блок, мешающий движению, только на сервере (API 11) |
+| `MOTION_BLOCKING` | самый высокий блок или жидкость, мешающие движению (API 11) |
+| `MOTION_BLOCKING_NO_LEAVES` | как `MOTION_BLOCKING`, но без листвы (API 11) |
+
+Ванильный сервер шлёт только `WORLD_SURFACE`, `MOTION_BLOCKING` и `MOTION_BLOCKING_NO_LEAVES`.
 
 ## JigsawJoint
 
-Поле `C2SUpdateJigsawPacket`, ваниль `JigsawBlockEntity.Joint`. Только на приём — у этого пакета нет билдера отправки.
+Поле `C2SUpdateJigsawPacket`, ваниль `JigsawBlockEntity.JointType`. Только на приём — у этого пакета нет билдера отправки.
 
 | Константа | Описание |
 |---|---|
 | `ROLLABLE` | присоединённая часть может вращаться вокруг оси стыка |
 | `ALIGNED` | присоединённая часть держит фиксированную ориентацию |
 
+## KnownLinkType
+
+Встроенная подпись `S2CServerLinksPacket.Entry`, ваниль `ServerLinks.KnownLinkType`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `BUG_REPORT` | сообщить об ошибке (API 11) |
+| `COMMUNITY_GUIDELINES` | правила сообщества (API 11) |
+| `SUPPORT` | поддержка (API 11) |
+| `STATUS` | статус сервера (API 11) |
+| `FEEDBACK` | отзывы (API 11) |
+| `COMMUNITY` | сообщество (API 11) |
+| `WEBSITE` | сайт (API 11) |
+| `FORUMS` | форумы (API 11) |
+| `NEWS` | новости (API 11) |
+| `ANNOUNCEMENTS` | объявления (API 11) |
+
+## ParticleRandomizationType
+
+Поле `S2CParticlePacket`, ваниль `ClientboundLevelParticlesPacket.RandomizationType`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `DEFAULT` | гауссовы смещения и гауссовы скорости (API 11) |
+| `ALTERNATIVE` | равномерные смещения, максимальная скорость как есть (API 11) |
+| `ALTERNATIVE_WITH_SPEED` | равномерные смещения, скорость умножена на равномерное 0..1 (API 11) |
+
 ## ParticlesMode
 
-Поле `C2SClientOptionsPacket`, ваниль `net.minecraft.particle.ParticlesMode`.
+Поле `C2SClientOptionsPacket`, ваниль `net.minecraft.server.level.ParticleStatus`.
 
 | Константа | Описание |
 |---|---|
@@ -201,11 +285,12 @@ on<PacketSendEvent> { e ->
 
 ## PlayerAction
 
-Поле `C2SPlayerActionPacket`, ваниль `PlayerActionC2SPacket.Action`.
+Поле `C2SPlayerActionPacket`, ваниль `ServerboundPlayerActionPacket.Action`.
 
 | Константа | Описание |
 |---|---|
 | `START_DESTROY_BLOCK` | начать ломать блок в позиции пакета |
+| `CHANGE_DESTROY_DIRECTION` | сменилась копаемая грань, `side` — новая грань (API 11) |
 | `ABORT_DESTROY_BLOCK` | отменить начатую ломку |
 | `STOP_DESTROY_BLOCK` | завершить ломку блока |
 | `DROP_ALL_ITEMS` | выбросить весь held-стак |
@@ -216,7 +301,7 @@ on<PacketSendEvent> { e ->
 
 ## PlayerListAction
 
-`S2CPlayerListPacket` несёт `List<PlayerListAction>`, ваниль `PlayerListS2CPacket.Action`.
+`S2CPlayerListPacket` несёт `List<PlayerListAction>`, ваниль `ClientboundPlayerInfoUpdatePacket.Action`.
 
 | Константа | Описание |
 |---|---|
@@ -231,7 +316,7 @@ on<PacketSendEvent> { e ->
 
 ## PositionFlag
 
-`S2CEntityPositionPacket` несёт `List<PositionFlag>`, ваниль `net.minecraft.network.packet.s2c.play.PositionFlag`.
+`S2CEntityPositionPacket` и `S2CPlayerPositionLookPacket` (API 11) несут `List<PositionFlag>`, ваниль `net.minecraft.world.entity.Relative`.
 
 | Константа | Описание |
 |---|---|
@@ -247,7 +332,7 @@ on<PacketSendEvent> { e ->
 
 ## RecipeBookCategory
 
-Поле `C2SRecipeCategoryOptionsPacket`, ваниль `net.minecraft.recipe.book.RecipeBookType`.
+Поле `C2SRecipeCategoryOptionsPacket`, ваниль `net.minecraft.world.inventory.RecipeBookType`.
 
 | Константа | Описание |
 |---|---|
@@ -258,7 +343,7 @@ on<PacketSendEvent> { e ->
 
 ## ResourcePackStatus
 
-Поле `C2SResourcePackStatusPacket`, ваниль `ResourcePackStatusC2SPacket.Status`. Только на приём — у этого пакета нет билдера отправки.
+Поле `C2SResourcePackStatusPacket`, ваниль `ServerboundResourcePackPacket.Action`. Только на приём — у этого пакета нет билдера отправки.
 
 | Константа | Описание |
 |---|---|
@@ -273,7 +358,7 @@ on<PacketSendEvent> { e ->
 
 ## ScoreboardRenderType
 
-Поле `S2CScoreboardObjectiveUpdatePacket`, ваниль `ScoreboardCriterion.RenderType`.
+Поле `S2CScoreboardObjectiveUpdatePacket`, ваниль `ObjectiveCriteria.RenderType`.
 
 | Константа | Описание |
 |---|---|
@@ -282,7 +367,7 @@ on<PacketSendEvent> { e ->
 
 ## ScoreboardSlot
 
-Поле `S2CScoreboardDisplayPacket`, ваниль `net.minecraft.scoreboard.ScoreboardDisplaySlot`.
+Поле `S2CScoreboardDisplayPacket`, ваниль `net.minecraft.world.scores.DisplaySlot`.
 
 | Константа | Описание |
 |---|---|
@@ -308,7 +393,7 @@ on<PacketSendEvent> { e ->
 
 ## SlotActionType
 
-Поле `C2SClickSlotPacket`, ваниль `net.minecraft.screen.slot.SlotActionType`. Только на приём — у этого пакета нет билдера отправки.
+Поле `C2SClickSlotPacket`, ваниль `net.minecraft.world.inventory.ContainerInput`. Только на приём — у этого пакета нет билдера отправки.
 
 | Константа | Описание |
 |---|---|
@@ -322,7 +407,7 @@ on<PacketSendEvent> { e ->
 
 ## SoundCategory
 
-Поле `S2CPlaySoundPacket`, `S2CPlaySoundFromEntityPacket` и `S2CStopSoundPacket`, ваниль `net.minecraft.sound.SoundCategory`.
+Поле `S2CPlaySoundPacket`, `S2CPlaySoundFromEntityPacket` и `S2CStopSoundPacket`, ваниль `net.minecraft.sounds.SoundSource`.
 
 | Константа | Описание |
 |---|---|
@@ -340,7 +425,7 @@ on<PacketSendEvent> { e ->
 
 ## StructureBlockAction
 
-Поле `C2SUpdateStructureBlockPacket`, ваниль `StructureBlockBlockEntity.Action`.
+Поле `C2SUpdateStructureBlockPacket`, ваниль `StructureBlockEntity.UpdateType`.
 
 | Константа | Описание |
 |---|---|
@@ -351,7 +436,7 @@ on<PacketSendEvent> { e ->
 
 ## StructureBlockMode
 
-Поле `C2SUpdateStructureBlockPacket`, ваниль `net.minecraft.block.enums.StructureBlockMode`.
+Поле `C2SUpdateStructureBlockPacket`, ваниль `net.minecraft.world.level.block.state.properties.StructureMode`.
 
 | Константа | Описание |
 |---|---|
@@ -360,9 +445,19 @@ on<PacketSendEvent> { e ->
 | `CORNER` | режим углового маркера |
 | `DATA` | режим маркера данных |
 
+## SwingAnimationType
+
+Поле `S2CSwingAnimationPacket`, ваниль `net.minecraft.world.item.SwingAnimationType`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `NONE` | без взмаха (API 11) |
+| `WHACK` | обычный взмах рукой (API 11) |
+| `STAB` | выпад вперёд, напр. копьём (API 11) |
+
 ## TeamCollisionRule
 
-Поле `S2CTeamPacket`, null когда пакет не несёт данных команды, ваниль `AbstractTeam.CollisionRule`.
+Поле `S2CTeamPacket`, null когда пакет не несёт данных команды, ваниль `Team.CollisionRule`.
 
 | Константа | Описание |
 |---|---|
@@ -371,9 +466,32 @@ on<PacketSendEvent> { e ->
 | `PUSH_OTHER_TEAMS` | сталкивается только с игроками других команд |
 | `PUSH_OWN_TEAM` | сталкивается только со своей командой |
 
+## TeamColor
+
+Цвет команды в `S2CTeamPacket`, ваниль `net.minecraft.world.scores.TeamColor`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `BLACK` | цвет, код `0` (API 11) |
+| `DARK_BLUE` | цвет, код `1` (API 11) |
+| `DARK_GREEN` | цвет, код `2` (API 11) |
+| `DARK_AQUA` | цвет, код `3` (API 11) |
+| `DARK_RED` | цвет, код `4` (API 11) |
+| `DARK_PURPLE` | цвет, код `5` (API 11) |
+| `GOLD` | цвет, код `6` (API 11) |
+| `GRAY` | цвет, код `7` (API 11) |
+| `DARK_GRAY` | цвет, код `8` (API 11) |
+| `BLUE` | цвет, код `9` (API 11) |
+| `GREEN` | цвет, код `a` (API 11) |
+| `AQUA` | цвет, код `b` (API 11) |
+| `RED` | цвет, код `c` (API 11) |
+| `LIGHT_PURPLE` | цвет, код `d` (API 11) |
+| `YELLOW` | цвет, код `e` (API 11) |
+| `WHITE` | цвет, код `f` (API 11) |
+
 ## TeamOperation
 
-Что `S2CTeamPacket` делает с самой командой, ваниль `TeamS2CPacket.Operation`.
+Что `S2CTeamPacket` делает с самой командой, ваниль `ClientboundSetPlayerTeamPacket.Action`.
 
 | Константа | Описание |
 |---|---|
@@ -382,7 +500,7 @@ on<PacketSendEvent> { e ->
 
 ## TeamPlayerListOperation
 
-Что `S2CTeamPacket` делает со списком участников; та же ванильная `TeamS2CPacket.Operation` на отдельном поле.
+Что `S2CTeamPacket` делает со списком участников; та же ванильная `ClientboundSetPlayerTeamPacket.Action` на отдельном поле.
 
 | Константа | Описание |
 |---|---|
@@ -391,7 +509,7 @@ on<PacketSendEvent> { e ->
 
 ## TeamVisibilityRule
 
-Поле `S2CTeamPacket`, null когда пакет не несёт данных команды, ваниль `AbstractTeam.VisibilityRule`.
+Поле `S2CTeamPacket`, null когда пакет не несёт данных команды, ваниль `Team.Visibility`.
 
 | Константа | Описание |
 |---|---|
@@ -402,7 +520,7 @@ on<PacketSendEvent> { e ->
 
 ## TestBlockMode
 
-Поле `C2SSetTestBlockPacket`, ваниль `net.minecraft.block.enums.TestBlockMode`.
+Поле `C2SSetTestBlockPacket`, ваниль `net.minecraft.world.level.block.state.properties.TestBlockMode`.
 
 | Константа | Описание |
 |---|---|
@@ -413,7 +531,7 @@ on<PacketSendEvent> { e ->
 
 ## TestInstanceBlockAction
 
-Поле `C2STestInstanceBlockActionPacket`, ваниль `TestInstanceBlockActionC2SPacket.Action`. Только на приём — у этого пакета нет билдера отправки.
+Поле `C2STestInstanceBlockActionPacket`, ваниль `ServerboundTestInstanceBlockActionPacket.Action`. Только на приём — у этого пакета нет билдера отправки.
 
 | Константа | Описание |
 |---|---|
@@ -425,9 +543,30 @@ on<PacketSendEvent> { e ->
 | `EXPORT` | выгрузить структуру в файл |
 | `RUN` | запустить тест |
 
+## TestInstanceBlockStatus
+
+Поле `C2STestInstanceBlockActionPacket`, ваниль `TestInstanceBlockEntity.Status`. Только на приём — у этого пакета нет билдера отправки. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `CLEARED` | в области нет прогона теста (API 11) |
+| `RUNNING` | тест выполняется (API 11) |
+| `FINISHED` | прогон теста завершён (API 11) |
+
+## TrackedWaypointType
+
+Поле `S2CWaypointPacket`, ваниль `TrackedWaypoint.Type`. (API 11)
+
+| Константа | Описание |
+|---|---|
+| `EMPTY` | без позиции, приходит при снятии отслеживания (API 11) |
+| `VEC3I` | позиция блока в `x()`, `y()`, `z()` (API 11) |
+| `CHUNK` | позиция чанка в `chunkX()`, `chunkZ()` (API 11) |
+| `AZIMUTH` | только горизонтальный угол, в `angle()` (API 11) |
+
 ## WaypointOperation
 
-Что `S2CWaypointPacket` делает с отслеживаемой точкой на локаторной полосе, ваниль `WaypointS2CPacket.Operation`.
+Что `S2CWaypointPacket` делает с отслеживаемой точкой на локаторной полосе, ваниль `ClientboundTrackedWaypointPacket.Operation`.
 
 | Константа | Описание |
 |---|---|

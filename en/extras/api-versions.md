@@ -258,6 +258,32 @@ API 12 drops `BackRotations.HUMANIZED`, `BackRotation.SMOOTH` and `RotationOptio
 | `container.revision()` | [Containers](../game/containers.md) |
 | `BackRotations.NEURAL` | [Rotations](../actions/rotations.md) |
 
+### API 13
+
+API 13 brings the packet classes back in line with Minecraft 26.3.
+
+| Added in 13 | Documented on |
+|---|---|
+| `S2CBundlePacket.subPackets()`, the bundle now fires | [Screen and chat packets](../actions/packets/s2c-screens.md) |
+| `S2CKeyPacket.publicKey()`, `S2CKeyPacket.challenge()`, the packet now fires | [Connection packets](../actions/packets/s2c-connection.md) |
+| `C2SKeyPacket.keybytes()`, `C2SKeyPacket.encryptedChallenge()`, the packet now fires | [Packets you can send](../actions/packets/c2s.md) |
+| `S2CExplosionPacket.playerKnockbackX()`, `playerKnockbackY()`, `playerKnockbackZ()`, `playSound()` | [World packets](../actions/packets/s2c-world.md) |
+| `CommonPlayerSpawnInfo.seed()`, `CommonPlayerSpawnInfo.isDebug()` | [World packets](../actions/packets/s2c-world.md) |
+| `C2SCustomClickActionPacket` is now sendable | [Packets you can send](../actions/packets/c2s.md) |
+
+| Removed or changed in 13 | Documented on |
+|---|---|
+| `S2CAddEntityMotionPacket`, `S2CApplyOptionsPacket`, `C2SOptionsAppliedPacket`, `S2CBundleDelimiterPacket` removed | [Packets](../actions/packets.md) |
+| `S2CKeyPacket.salt()` and `serverKey()` removed | [Connection packets](../actions/packets/s2c-connection.md) |
+| `C2SKeyPacket.clientKey()` and `signature()` removed | [Packets you can send](../actions/packets/c2s.md) |
+| `S2CLoginFinishedPacket.options()`, `S2CStatusResponsePacket.contact()` removed | [Connection packets](../actions/packets/s2c-connection.md) |
+| `S2CServerTransferPacket.properties()` removed | [Screen and chat packets](../actions/packets/s2c-screens.md) |
+| `S2CEntityPositionSyncPacket.headYaw()` removed | [Entity packets](../actions/packets/s2c-entities.md) |
+| `PositionPath.Stepped.startImmediately()`, `VecDelta.Stepped.startImmediately()` removed | [Entity packets](../actions/packets/s2c-entities.md) |
+| `S2CCommandTreePacket.Node.suggestionProperties()` removed; `argumentProperties()` is a JSON object | [Screen and chat packets](../actions/packets/s2c-screens.md) |
+| `S2CExplosionPacket` particle and sound are never null | [World packets](../actions/packets/s2c-world.md) |
+| `PlayerAction.CANCEL_USE_ITEM` removed | [Packet enums](../actions/packets/enums.md) |
+
 Nothing is gated per member: every addition above is present unconditionally in a client of that version, and `requireApi(n)` is the only check that exists.
 API 1 is the surface that carries no marker at all; API 2 members are marked `(API 2)` in the tables of the page that documents them.
 
