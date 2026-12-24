@@ -156,6 +156,12 @@ A row is a profile entry, not an entity: the roster holds every player the serve
 | `screen.handled()` | `boolean` | true when the screen has a screen handler |
 | `screen.syncId()` | `int` | screen handler sync id, 0 when not handled |
 | `screen.size()` | `int` | screen handler slot count, 0 when not handled |
+| `screen.dialog()` | `boolean` | true for a vanilla server dialog screen (API 12) |
+| `screen.widgets()` | `List<Widget>` | every widget on the screen, nested containers included, snapshot at call time (API 12) (main thread only) |
+| `screen.left()` | `int` | container panel left edge in GUI units, 0 for a non-container screen (API 12) |
+| `screen.top()` | `int` | container panel top edge in GUI units, 0 for a non-container screen (API 12) |
+| `screen.panelWidth()` | `int` | container panel width in GUI units, 0 for a non-container screen (API 12) |
+| `screen.panelHeight()` | `int` | container panel height in GUI units, 0 for a non-container screen (API 12) |
 
 ### ScreenKind
 
@@ -167,6 +173,33 @@ A row is a profile entry, not an entity: the roster holds every player the serve
 | `CONTAINER` | any other handled screen: chest, villager, shop menu |
 | `CHAT` | the chat input screen |
 | `OTHER` | any other screen: menus, options |
+
+### Widget
+
+| Method | Type | Description |
+|---|---|---|
+| `widget.kind()` | `WidgetKind` | classification of the widget (API 12) |
+| `widget.text()` | `Text` | label or message of the widget (API 12) |
+| `widget.value()` | `String` | text of a field or area, `true`/`false` of a checkbox, `""` otherwise (API 12) |
+| `widget.visible()` | `boolean` | the widget is shown (API 12) |
+| `widget.active()` | `boolean` | the widget accepts input (API 12) |
+| `widget.x()` | `int` | left edge in GUI units (API 12) |
+| `widget.y()` | `int` | top edge in GUI units (API 12) |
+| `widget.width()` | `int` | width in GUI units (API 12) |
+| `widget.height()` | `int` | height in GUI units (API 12) |
+| `widget.setValue(text)` | `boolean` | true when the field or area now holds exactly that text; false for other kinds, a hidden, inactive or read-only widget, a widget no longer on the current screen (screen rebuilt or replaced, call `screen.widgets()` again), or when the widget truncated the text (max length, line limit) (API 12) (main thread only) |
+| `widget.press()` | `boolean` | acts like a left click on a visible, active button or checkbox still on the current screen, false otherwise (screen rebuilt or replaced: call `screen.widgets()` again) (API 12) (main thread only) |
+
+### WidgetKind
+
+| Constant | Description |
+|---|---|
+| `BUTTON` | push button (API 12) |
+| `CHECKBOX` | checkbox (API 12) |
+| `SLIDER` | slider (API 12) |
+| `TEXT_FIELD` | single-line text field (API 12) |
+| `TEXT_AREA` | multi-line text area (API 12) |
+| `OTHER` | any other widget (API 12) |
 
 `game.screen()` returns null when nothing is open; `game.screenOpen()`, `game.screenKind()` and `game.closeScreen()` are on [How a script works](../start/lifecycle.md). The closing of a screen fires `ScreenCloseEvent`.
 

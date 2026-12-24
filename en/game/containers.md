@@ -19,6 +19,7 @@ on<ClientTickEvent> {
 | Method | Type | Description |
 |---|---|---|
 | `container.syncId()` | `int` | sync id of the open screen handler |
+| `container.revision()` | `int` | state id of the menu; compare for a change, on servers before 1.17.1 via ViaVersion/ViaFabricPlus it can stay 0, and it wraps (API 12) |
 | `container.size()` | `int` | total slot count of the open handler |
 | `container.storage()` | `int` | `size() - 36`, floored at 0 — the container's own slots |
 | `container.open()` | `boolean` | true when the sync id is non-zero, i.e. not the plain player inventory |

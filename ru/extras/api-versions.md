@@ -239,6 +239,23 @@ API 11 следует за Minecraft 26.4: членов, у которых пр�
 | `user.avatarTextureId()` убран; `user.avatar()` равен null, когда аватара нет | [Твой аккаунт](user.md) |
 | `Render3DEvent.projectionMatrix()` в reversed-Z: ближняя глубина 1, дальняя 0 | [Список событий](../events/reference.md) |
 
+### API 12
+
+| Добавлено в 12 | Где описано |
+|---|---|
+| `ScreenOpenEvent` | [Список событий](../events/reference.md) |
+| `ScreenOpenEvent.dialog()` | [Список событий](../events/reference.md) |
+| `ScreenRenderEvent` | [Список событий](../events/reference.md) |
+| `screen.dialog()` | [Сервер, табло, таблист](../game/server.md) |
+| `screen.widgets()` | [Сервер, табло, таблист](../game/server.md) |
+| `screen.left()` | [Сервер, табло, таблист](../game/server.md) |
+| `screen.top()` | [Сервер, табло, таблист](../game/server.md) |
+| `screen.panelWidth()` | [Сервер, табло, таблист](../game/server.md) |
+| `screen.panelHeight()` | [Сервер, табло, таблист](../game/server.md) |
+| `Widget` | [Сервер, табло, таблист](../game/server.md) |
+| `WidgetKind` | [Сервер, табло, таблист](../game/server.md) |
+| `container.revision()` | [Контейнеры](../game/containers.md) |
+
 Ничего не закрыто пометкой по отдельным членам: всё перечисленное выше есть в клиенте своей версии безусловно, а `requireApi(n)` — единственная проверка.
 API 1 — это та часть, у которой пометки нет вообще; члены API 2 помечены `(API 2)` в таблицах той страницы, которая их описывает.
 

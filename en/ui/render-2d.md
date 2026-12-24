@@ -1,6 +1,6 @@
 # 2D render
 
-`Render2DEvent` hands you a drawing surface — `e.render()`. Coordinates are framebuffer pixels, not GUI-scaled units, and every call queues a command flushed after all handlers ran, so call order is draw order.
+`Render2DEvent` and `ScreenRenderEvent` (2D, above screens) hand you a drawing surface — `e.render()`. Coordinates are framebuffer pixels, not GUI-scaled units, and every call queues a command flushed after all handlers ran, so call order is draw order.
 
 ```kotlin
 on<Render2DEvent> { e ->

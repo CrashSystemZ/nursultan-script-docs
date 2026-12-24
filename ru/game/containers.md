@@ -19,6 +19,7 @@ on<ClientTickEvent> {
 | Метод | Тип | Описание |
 |---|---|---|
 | `container.syncId()` | `int` | sync id открытого хэндлера экрана |
+| `container.revision()` | `int` | state id меню; сравнивай на изменение, на серверах до 1.17.1 через ViaVersion/ViaFabricPlus может оставаться 0, и он переполняется (API 12) |
 | `container.size()` | `int` | всего слотов в открытом хэндлере |
 | `container.storage()` | `int` | `size() - 36`, не меньше 0 — слоты самого контейнера |
 | `container.open()` | `boolean` | true, когда sync id не ноль, то есть открыт не свой инвентарь |

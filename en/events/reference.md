@@ -402,6 +402,7 @@ Runs on the calling thread. For both events only packets the client can decode r
 | Event | Cancellable | Fires when |
 |---|---|---|
 | `Render2DEvent` | no | every frame, in the script 2D pass after the HUD |
+| `ScreenRenderEvent` | no | every frame while any screen is open, drawn above the screen (API 12) |
 | `Render3DEvent` | no | every frame, during the world render |
 | `CameraEvent` | yes | every frame, after the camera position was computed |
 | `PerspectiveEvent` | no | the point of view changed to a different value (API 2) |
@@ -419,6 +420,18 @@ Runs on the calling thread. For both events only packets the client can decode r
 | `width()` | `float` | framebuffer width in physical pixels, not GUI-scaled |
 | `height()` | `float` | framebuffer height in physical pixels, not GUI-scaled |
 
+### ScreenRenderEvent
+
+| Method | Type | Description |
+|---|---|---|
+| `render()` | [`Render`](../ui/render-2d.md) | the shared 2D drawing surface |
+| `tickDelta()` | `float` | partial tick progress, 0..1 |
+| `width()` | `float` | framebuffer width in physical pixels, not GUI-scaled |
+| `height()` | `float` | framebuffer height in physical pixels, not GUI-scaled |
+
+Drawn below the client menu and notifications, above the screen; `Render2DEvent` is drawn below screens.
+Same coordinates as `Render2DEvent`: `keys.mouseX()` and `keys.mouseY()` are in them, GUI units times `gameSettings.scaleFactor()` are pixels.
+
 ### Render3DEvent
 
 | Method | Type | Description |
@@ -429,7 +442,7 @@ Runs on the calling thread. For both events only packets the client can decode r
 | `viewMatrix()` | `float[]` | 16 floats, column-major, cloned per call (API 2) |
 | `projectionMatrix()` | `float[]` | 16 floats, column-major, reversed-Z: near depth 1, far 0, cloned per call (API 2) |
 
-Both render events ignore `EventOptions` and are skipped when nothing is subscribed; `Render3DEvent` also needs a loaded world.
+The three render events ignore `EventOptions` and are skipped when nothing is subscribed; `Render3DEvent` also needs a loaded world.
 
 ### CameraEvent
 
@@ -525,6 +538,7 @@ Local player only; fires once when a swing starts, and that swing keeps the valu
 |---|---|---|
 | `ServerConnectEvent` | no | the client starts connecting to a multiplayer server |
 | `ScreenCloseEvent` | no | any vanilla screen is closing |
+| `ScreenOpenEvent` | yes | a screen is about to be shown in a world, before it appears (API 12) |
 | `FramebufferResizeEvent` | no | the game window resolution changed |
 
 ### ServerConnectEvent
@@ -536,6 +550,24 @@ Local player only; fires once when a swing starts, and that swing keeps the valu
 | `address()` | `String` | host and port joined by a colon |
 
 Fires before the socket is opened, so earlier than `WorldLoadEvent`.
+
+### ScreenOpenEvent
+
+| Method | Type | Description |
+|---|---|---|
+| `kind()` | [`ScreenKind`](../game/server.md#screenkind) | classification of the screen about to open |
+| `title()` | `Text` | styled screen title |
+| `handled()` | `boolean` | true for a container screen |
+| `syncId()` | `int` | container sync id, 0 for a non-container screen |
+| `dialog()` | `boolean` | true when the incoming screen is a vanilla server dialog (API 12) |
+
+Not fired for the client's own screens, outside a world (title and disconnect screens), or for screens vanilla creates inside `setScreen(null)` (death screen, title screen, restored chat).
+Inside the handler `game.screen()` still returns the previous screen.
+Cancelling hides the screen; a container screen keeps its menu active, so [`container`](../game/containers.md) reads and clicks it while nothing is drawn.
+Close it with `game.closeScreen()`; the server-side container stays open until then.
+Container contents have not arrived at event time: compare `container.revision()` for a change or check the slots before reading.
+Cancelling a container screen while another screen is shown closes that shown screen; the cancelled container stays active and nothing is sent to the server.
+The event can fire again when a parent screen is re-shown.
 
 ### FramebufferResizeEvent
 

@@ -239,6 +239,23 @@ API 11 follows Minecraft 26.4: members whose vanilla counterpart was removed are
 | `user.avatarTextureId()` removed; `user.avatar()` is null when there is no avatar | [Your account](user.md) |
 | `Render3DEvent.projectionMatrix()` is reversed-Z: near depth 1, far 0 | [Event list](../events/reference.md) |
 
+### API 12
+
+| Added in 12 | Documented on |
+|---|---|
+| `ScreenOpenEvent` | [Event list](../events/reference.md) |
+| `ScreenOpenEvent.dialog()` | [Event list](../events/reference.md) |
+| `ScreenRenderEvent` | [Event list](../events/reference.md) |
+| `screen.dialog()` | [Server, scoreboard, tab list](../game/server.md) |
+| `screen.widgets()` | [Server, scoreboard, tab list](../game/server.md) |
+| `screen.left()` | [Server, scoreboard, tab list](../game/server.md) |
+| `screen.top()` | [Server, scoreboard, tab list](../game/server.md) |
+| `screen.panelWidth()` | [Server, scoreboard, tab list](../game/server.md) |
+| `screen.panelHeight()` | [Server, scoreboard, tab list](../game/server.md) |
+| `Widget` | [Server, scoreboard, tab list](../game/server.md) |
+| `WidgetKind` | [Server, scoreboard, tab list](../game/server.md) |
+| `container.revision()` | [Containers](../game/containers.md) |
+
 Nothing is gated per member: every addition above is present unconditionally in a client of that version, and `requireApi(n)` is the only check that exists.
 API 1 is the surface that carries no marker at all; API 2 members are marked `(API 2)` in the tables of the page that documents them.
 
