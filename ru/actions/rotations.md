@@ -58,14 +58,12 @@ on<PrePlayerTickEvent> {
 | `options.backRotation(value)` | `RotationOptions` | копия с новым значением |
 | `options.lock()` | `boolean` | true применяет поворот сразу и запирает обработчик, аура атаки пропускает этот тик (API 7) |
 | `options.lock(value)` | `RotationOptions` | копия с новым значением (API 7) |
-| `options.smoothBackRotation()` | `boolean` | хранимый флаг (устарело, используй `backRotation`) |
-| `options.smoothBackRotation(value)` | `RotationOptions` | копия с новым значением, true превращает возврат `SNAP` в `HUMANIZED` (устарело, используй `backRotation`) |
 | `options.clientSide()` | `boolean` | хранимый флаг (устарело) (ничего не делает: поворот всегда уходит на сервер) |
 | `options.clientSide(value)` | `RotationOptions` | копия с новым значением (устарело) (ничего не делает: поворот всегда уходит на сервер) |
 | `options.normalizeMouseMovement()` | `boolean` | хранимый флаг (устарело, используй `rotations.quantized`) (ничего не делает: значение нигде не читается) |
 | `options.normalizeMouseMovement(value)` | `RotationOptions` | копия с новым значением (устарело, используй `rotations.quantized`) (ничего не делает: значение нигде не читается) |
-| `RotationOptions(priority, clientSide, strongCorrection, smoothBackRotation, normalizeMouseMovement, backRotation, lock)` | `RotationOptions` | канонический конструктор (API 7) (бросает `NullPointerException`, если `priority` или `backRotation` null) |
-| `RotationOptions(priority, clientSide, strongCorrection, smoothBackRotation, normalizeMouseMovement, backRotation)` | `RotationOptions` | то же с `lock` = false (бросает `NullPointerException`, если `priority` или `backRotation` null) |
+| `RotationOptions(priority, clientSide, strongCorrection, normalizeMouseMovement, backRotation, lock)` | `RotationOptions` | канонический конструктор (API 7) (бросает `NullPointerException`, если `priority` или `backRotation` null) |
+| `RotationOptions(priority, clientSide, strongCorrection, normalizeMouseMovement, backRotation)` | `RotationOptions` | то же с `lock` = false (бросает `NullPointerException`, если `priority` или `backRotation` null) |
 | `RotationOptions(priority, strongCorrection, backRotation)` | `RotationOptions` | конструктор без устаревших флагов (API 6) |
 
 Запись неизменяемая: каждый сеттер возвращает копию, а `DEFAULT` не меняется.
@@ -89,9 +87,8 @@ on<PrePlayerTickEvent> {
 |---|---|---|
 | `BackRotations.SNAP` | `BackRotation` | 1 тик, возвращает голову сразу, значение в `DEFAULT` (API 6) |
 | `BackRotations.INSTANT` | `BackRotation` | 2 тика, половина дельты и следом остаток (API 6) |
-| `BackRotations.HUMANIZED` | `BackRotation` | 20 тиков по записанным человеческим дельтам (API 6) |
+| `BackRotations.NEURAL` | `BackRotation` | до 60 тиков, голову ведёт нейросеть аима (API 12) |
 | `BackRotation.FAST` | `BackRotation` | тот же возврат, что у `BackRotations.SNAP` (устарело, используй `BackRotations.SNAP`) |
-| `BackRotation.SMOOTH` | `BackRotation` | тот же возврат, что у `BackRotations.HUMANIZED` (устарело, используй `BackRotations.HUMANIZED`) |
 
 Когда поворот больше никто не применяет, обработчик уводит подменённую голову обратно к камере той `BackRotation`, что стояла в последних применённых опциях.
 

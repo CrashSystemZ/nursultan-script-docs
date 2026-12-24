@@ -58,14 +58,12 @@ Does nothing while the handler is locked, except that a `lock` rotation replaces
 | `options.backRotation(value)` | `RotationOptions` | copy with a new value |
 | `options.lock()` | `boolean` | true applies it at once and locks the handler, the attack aura skips that tick (API 7) |
 | `options.lock(value)` | `RotationOptions` | copy with a new value (API 7) |
-| `options.smoothBackRotation()` | `boolean` | stored flag (deprecated, use `backRotation`) |
-| `options.smoothBackRotation(value)` | `RotationOptions` | copy with a new value, true turns a `SNAP` return into `HUMANIZED` (deprecated, use `backRotation`) |
 | `options.clientSide()` | `boolean` | stored flag (deprecated) (no effect: the rotation always reaches the server) |
 | `options.clientSide(value)` | `RotationOptions` | copy with a new value (deprecated) (no effect: the rotation always reaches the server) |
 | `options.normalizeMouseMovement()` | `boolean` | stored flag (deprecated, use `rotations.quantized`) (no effect: the value is never read) |
 | `options.normalizeMouseMovement(value)` | `RotationOptions` | copy with a new value (deprecated, use `rotations.quantized`) (no effect: the value is never read) |
-| `RotationOptions(priority, clientSide, strongCorrection, smoothBackRotation, normalizeMouseMovement, backRotation, lock)` | `RotationOptions` | canonical constructor (API 7) (throws `NullPointerException` when `priority` or `backRotation` is null) |
-| `RotationOptions(priority, clientSide, strongCorrection, smoothBackRotation, normalizeMouseMovement, backRotation)` | `RotationOptions` | the same with `lock` false (throws `NullPointerException` when `priority` or `backRotation` is null) |
+| `RotationOptions(priority, clientSide, strongCorrection, normalizeMouseMovement, backRotation, lock)` | `RotationOptions` | canonical constructor (API 7) (throws `NullPointerException` when `priority` or `backRotation` is null) |
+| `RotationOptions(priority, clientSide, strongCorrection, normalizeMouseMovement, backRotation)` | `RotationOptions` | the same with `lock` false (throws `NullPointerException` when `priority` or `backRotation` is null) |
 | `RotationOptions(priority, strongCorrection, backRotation)` | `RotationOptions` | constructor without the deprecated flags (API 6) |
 
 The record is immutable: every setter returns a copy and `DEFAULT` never changes.
@@ -89,9 +87,8 @@ Rotations queued in one tick are applied `LATER` → `NORMAL` → `NOW`, so the 
 |---|---|---|
 | `BackRotations.SNAP` | `BackRotation` | 1 tick, returns the head at once, the value in `DEFAULT` (API 6) |
 | `BackRotations.INSTANT` | `BackRotation` | 2 ticks, half the delta then the rest (API 6) |
-| `BackRotations.HUMANIZED` | `BackRotation` | 20 ticks of recorded human deltas (API 6) |
+| `BackRotations.NEURAL` | `BackRotation` | up to 60 ticks, steered by the neural aim model (API 12) |
 | `BackRotation.FAST` | `BackRotation` | the return `BackRotations.SNAP` gives (deprecated, use `BackRotations.SNAP`) |
-| `BackRotation.SMOOTH` | `BackRotation` | the return `BackRotations.HUMANIZED` gives (deprecated, use `BackRotations.HUMANIZED`) |
 
 Once nothing applies a rotation any more, the handler walks the spoofed head back to the camera with the `BackRotation` of the last applied options.
 

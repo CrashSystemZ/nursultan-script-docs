@@ -102,7 +102,6 @@ Packet records follow the Minecraft version, not this number — see [Packets](.
 | `BackRotations` | [Rotations](../actions/rotations.md) |
 | `BackRotations.SNAP` | [Rotations](../actions/rotations.md) |
 | `BackRotations.INSTANT` | [Rotations](../actions/rotations.md) |
-| `BackRotations.HUMANIZED` | [Rotations](../actions/rotations.md) |
 | `backRotation(maxTicks) { }` | [Rotations](../actions/rotations.md) |
 | `rotations.locked()` | [Rotations](../actions/rotations.md) |
 | `slots.hold(hotbarSlot)` | [Slots and armor](../actions/slots.md) |
@@ -132,7 +131,7 @@ Packet records follow the Minecraft version, not this number — see [Packets](.
 | `BlendMode.INVERT` | [Your own geometry](../ui/gpu.md) |
 | `RotationOptions.lock()` | [Rotations](../actions/rotations.md) |
 | `RotationOptions.lock(value)` | [Rotations](../actions/rotations.md) |
-| `RotationOptions(priority, clientSide, strongCorrection, smoothBackRotation, normalizeMouseMovement, backRotation, lock)` | [Rotations](../actions/rotations.md) |
+| `RotationOptions(priority, clientSide, strongCorrection, normalizeMouseMovement, backRotation, lock)` | [Rotations](../actions/rotations.md) |
 | `interaction.pendingAck()` | [Interaction](../actions/interaction.md) |
 | `world.blockPending(x, y, z)` | [World and blocks](../game/world.md) |
 
@@ -241,6 +240,8 @@ API 11 follows Minecraft 26.4: members whose vanilla counterpart was removed are
 
 ### API 12
 
+API 12 drops `BackRotations.HUMANIZED`, `BackRotation.SMOOTH` and `RotationOptions.smoothBackRotation`; the `RotationOptions` constructors lose that argument.
+
 | Added in 12 | Documented on |
 |---|---|
 | `ScreenOpenEvent` | [Event list](../events/reference.md) |
@@ -255,6 +256,7 @@ API 11 follows Minecraft 26.4: members whose vanilla counterpart was removed are
 | `Widget` | [Server, scoreboard, tab list](../game/server.md) |
 | `WidgetKind` | [Server, scoreboard, tab list](../game/server.md) |
 | `container.revision()` | [Containers](../game/containers.md) |
+| `BackRotations.NEURAL` | [Rotations](../actions/rotations.md) |
 
 Nothing is gated per member: every addition above is present unconditionally in a client of that version, and `requireApi(n)` is the only check that exists.
 API 1 is the surface that carries no marker at all; API 2 members are marked `(API 2)` in the tables of the page that documents them.
@@ -294,12 +296,9 @@ Every one of them raises a compile warning in the script console, with the line 
 
 | Member | Type | Description |
 |---|---|---|
-| `RotationOptions.smoothBackRotation()` | `boolean` | record component and its accessor (deprecated, use `backRotation`) |
-| `RotationOptions.smoothBackRotation(value)` | `RotationOptions` | true turns a `SNAP` return into `HUMANIZED` (deprecated, use `backRotation`) |
 | `BackRotation.FAST` | `BackRotation` | the return `BackRotations.SNAP` gives (deprecated, use `BackRotations.SNAP`) |
-| `BackRotation.SMOOTH` | `BackRotation` | the return `BackRotations.HUMANIZED` gives (deprecated, use `BackRotations.HUMANIZED`) |
 
-These four are aliases, not stubs: they kept their old shape of return when API 6 rewrote it, so a script written before it behaves the same.
+It is an alias, not a stub: it kept its old shape of return when API 6 rewrote it, so a script written before it behaves the same.
 
 ## What a bump costs
 

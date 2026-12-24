@@ -102,7 +102,6 @@ val mesh = gpu.indexedMesh(format)
 | `BackRotations` | [Повороты](../actions/rotations.md) |
 | `BackRotations.SNAP` | [Повороты](../actions/rotations.md) |
 | `BackRotations.INSTANT` | [Повороты](../actions/rotations.md) |
-| `BackRotations.HUMANIZED` | [Повороты](../actions/rotations.md) |
 | `backRotation(maxTicks) { }` | [Повороты](../actions/rotations.md) |
 | `rotations.locked()` | [Повороты](../actions/rotations.md) |
 | `slots.hold(hotbarSlot)` | [Слоты и броня](../actions/slots.md) |
@@ -132,7 +131,7 @@ val mesh = gpu.indexedMesh(format)
 | `BlendMode.INVERT` | [Своя геометрия](../ui/gpu.md) |
 | `RotationOptions.lock()` | [Повороты](../actions/rotations.md) |
 | `RotationOptions.lock(value)` | [Повороты](../actions/rotations.md) |
-| `RotationOptions(priority, clientSide, strongCorrection, smoothBackRotation, normalizeMouseMovement, backRotation, lock)` | [Повороты](../actions/rotations.md) |
+| `RotationOptions(priority, clientSide, strongCorrection, normalizeMouseMovement, backRotation, lock)` | [Повороты](../actions/rotations.md) |
 | `interaction.pendingAck()` | [Взаимодействие](../actions/interaction.md) |
 | `world.blockPending(x, y, z)` | [Мир и блоки](../game/world.md) |
 
@@ -241,6 +240,8 @@ API 11 следует за Minecraft 26.4: членов, у которых пр�
 
 ### API 12
 
+В API 12 убраны `BackRotations.HUMANIZED`, `BackRotation.SMOOTH` и `RotationOptions.smoothBackRotation`; у конструкторов `RotationOptions` этого аргумента больше нет.
+
 | Добавлено в 12 | Где описано |
 |---|---|
 | `ScreenOpenEvent` | [Список событий](../events/reference.md) |
@@ -255,6 +256,7 @@ API 11 следует за Minecraft 26.4: членов, у которых пр�
 | `Widget` | [Сервер, табло, таблист](../game/server.md) |
 | `WidgetKind` | [Сервер, табло, таблист](../game/server.md) |
 | `container.revision()` | [Контейнеры](../game/containers.md) |
+| `BackRotations.NEURAL` | [Повороты](../actions/rotations.md) |
 
 Ничего не закрыто пометкой по отдельным членам: всё перечисленное выше есть в клиенте своей версии безусловно, а `requireApi(n)` — единственная проверка.
 API 1 — это та часть, у которой пометки нет вообще; члены API 2 помечены `(API 2)` в таблицах той страницы, которая их описывает.
@@ -294,12 +296,9 @@ API 1 — это та часть, у которой пометки нет воо
 
 | Член | Тип | Описание |
 |---|---|---|
-| `RotationOptions.smoothBackRotation()` | `boolean` | компонент записи и его аксессор (устарело, используй `backRotation`) |
-| `RotationOptions.smoothBackRotation(value)` | `RotationOptions` | true превращает возврат `SNAP` в `HUMANIZED` (устарело, используй `backRotation`) |
 | `BackRotation.FAST` | `BackRotation` | тот же возврат, что у `BackRotations.SNAP` (устарело, используй `BackRotations.SNAP`) |
-| `BackRotation.SMOOTH` | `BackRotation` | тот же возврат, что у `BackRotations.HUMANIZED` (устарело, используй `BackRotations.HUMANIZED`) |
 
-Эти четыре — псевдонимы, а не заглушки: при переписывании возврата головы в API 6 они сохранили прежнюю форму, поэтому скрипт, написанный до него, ведёт себя так же.
+Это псевдоним, а не заглушка: при переписывании возврата головы в API 6 он сохранил прежнюю форму, поэтому скрипт, написанный до него, ведёт себя так же.
 
 ## Во что обходится повышение
 
