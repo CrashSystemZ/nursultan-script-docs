@@ -188,6 +188,19 @@ API 11 follows Minecraft 26.4: members whose vanilla counterpart was removed are
 | `UniformWriter` | [Shaders](../ui/shaders.md) |
 | `gpu.instanceFormat(attributes...)` | [Your own geometry](../ui/gpu.md) |
 | `VertexAttribute.name()` | [Your own geometry](../ui/gpu.md) |
+| `@file:AllowHttp(urls)` | [HTTP requests](http.md) |
+| `client.http()` | [HTTP requests](http.md) |
+| `client.json()` | [HTTP requests](http.md) |
+| `http` | [HTTP requests](http.md) |
+| `json` | [HTTP requests](http.md) |
+| `json { }` | [HTTP requests](http.md) |
+| `Http` | [HTTP requests](http.md) |
+| `HttpRequest` | [HTTP requests](http.md) |
+| `HttpResponse` | [HTTP requests](http.md) |
+| `Json` | [HTTP requests](http.md) |
+| `JsonValue` | [HTTP requests](http.md) |
+| `JsonObject` | [HTTP requests](http.md) |
+| `JsonArray` | [HTTP requests](http.md) |
 
 | Removed or changed in 11 | Documented on |
 |---|---|

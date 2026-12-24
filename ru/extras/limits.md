@@ -44,7 +44,7 @@ on<ClientTickEvent> {
 | Запрещено | Описание |
 |---|---|
 | `java.io`, `java.nio` | файлов нет; на диск ходят только [ассеты](assets.md) и [конфиги](../settings/storage.md) |
-| `java.net` | ни сокетов, ни http |
+| `java.net` | никаких сокетов; http только через [HTTP-запросы](http.md) |
 | `java.lang.Thread`, `java.util.concurrent` | ни потоков, ни пулов, ни таймеров, кроме `ThreadLocalRandom` |
 | `java.lang.Class`, `java.lang.reflect`, `kotlin.reflect` | рефлексии нет; проходят только типы `KProperty` |
 | `java.lang.ClassLoader`, `java.lang.System` | ни загрузки классов, ни доступа к процессу и окружению |
@@ -87,6 +87,11 @@ on<ClientTickEvent> {
 | ключей в конфиге | 4096, на следующем новом ключе `ScriptException` |
 | символов в значении конфига | 65536, выше — `ScriptException` |
 | файл в assets | 8 МиБ, выше `bytes()` и `text()` вернут null |
+| http-запросов в пути на скрипт | 4, `ScriptException` на пятом `send` (API 11) |
+| тело http-запроса | 256 КиБ, `ScriptException` (API 11) |
+| тело http-ответа | 10 МиБ, заполняется `error()` (API 11) |
+| время http-запроса | 30 с вместе с перенаправлениями и телом, заполняется `error()` (API 11) |
+| запусков http-запросов в секунду на скрипт | 20, `ScriptException` (API 11) |
 | записей в `assets.list()` | 1024, лишние имена отброшены с одним предупреждением в консоль |
 | встроенный шрифт или PNG | 8 МиБ, выше игнорируется с одним предупреждением |
 | живых gpu-ресурсов на скрипт | 64 меша, пайплайна и render type'а вместе, `IllegalStateException` |

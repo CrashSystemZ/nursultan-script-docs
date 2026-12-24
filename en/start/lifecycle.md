@@ -65,6 +65,8 @@ The top level runs once, at load. While the script is off its handlers, commands
 | `assets` | `Assets` | read access to `scripts/assets` — [The assets folder](../extras/assets.md) (API 2) |
 | `sound` | `Sound` | plays `.wav` and `.ogg` from `scripts/assets` — [The assets folder](../extras/assets.md) (API 9) |
 | `clipboard` | `Clipboard` | system clipboard — [Messages](../ui/messages.md) (API 2) |
+| `http` | `Http` | requests to declared addresses — [HTTP requests](../extras/http.md) (API 11) |
+| `json` | `Json` | JSON parsing and building — [HTTP requests](../extras/http.md#json) (API 11) |
 | `filters` | `EntityFilters` | prebuilt entity predicates — [Entities and filters](../game/entities.md) |
 | `keys` | `Keys` | keyboard and mouse state — [Keys and binds](../actions/keys.md) |
 | `party` | `Party` | party info and the script message bus — [Party messages](../extras/party.md) (API 4) |
@@ -105,6 +107,8 @@ Every root throws `ScriptStateException` after the script has been unloaded.
 | `client.assets()` | `Assets` | read-only file access under `scripts/assets` (API 2) |
 | `client.sound()` | `Sound` | plays `.wav` and `.ogg` from `scripts/assets` — [The assets folder](../extras/assets.md) (API 9) |
 | `client.clipboard()` | `Clipboard` | system clipboard read and write (API 2) |
+| `client.http()` | `Http` | requests to declared addresses — [HTTP requests](../extras/http.md) (API 11) |
+| `client.json()` | `Json` | JSON parsing and building, still usable after unload (API 11) |
 | `client.commands()` | `Commands` | `.`-prefixed command registration — [Your own commands](../extras/commands.md) |
 | `client.modules()` | `Modules` | client module registry — [Client modules](../extras/modules.md) |
 | `client.waypoints()` | `Waypoints` | client waypoint manager — [Waypoints](../extras/waypoints.md) |

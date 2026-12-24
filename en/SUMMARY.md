@@ -58,6 +58,7 @@
   * [Waypoints](extras/waypoints.md)
   * [Party messages](extras/party.md)
   * [The assets folder](extras/assets.md)
+  * [HTTP requests](extras/http.md)
   * [Sandbox and limits](extras/limits.md)
   * [API versions](extras/api-versions.md)
   * [MCP for AI agents](extras/mcp.md)

@@ -44,7 +44,7 @@ on<ClientTickEvent> {
 | Blocked | Description |
 |---|---|
 | `java.io`, `java.nio` | no file access; only [assets](assets.md) and [configs](../settings/storage.md) touch the disk |
-| `java.net` | no sockets, no http |
+| `java.net` | no sockets; http only through [HTTP requests](http.md) |
 | `java.lang.Thread`, `java.util.concurrent` | no threads, pools or timers, `ThreadLocalRandom` aside |
 | `java.lang.Class`, `java.lang.reflect`, `kotlin.reflect` | no reflection; only the `KProperty` types pass |
 | `java.lang.ClassLoader`, `java.lang.System` | no class loading, no process or environment access |
@@ -87,6 +87,11 @@ Each takes a `String message`; `ScriptException` also has a `(message, cause)` c
 | keys per config | 4096, `ScriptException` on the next new key |
 | chars per config value | 65536, `ScriptException` above it |
 | asset file | 8 MiB, `bytes()` and `text()` return null above it |
+| http requests in flight per script | 4, `ScriptException` on the fifth `send` (API 11) |
+| http request body | 256 KiB, `ScriptException` (API 11) |
+| http response body | 10 MiB, `error()` set (API 11) |
+| http request time | 30 s including redirects and body, `error()` set (API 11) |
+| http requests started per second per script | 20, `ScriptException` (API 11) |
 | entries per `assets.list()` | 1024, extra names dropped with one console warning |
 | embedded font or PNG | 8 MiB, ignored with one console warning above it |
 | live gpu resources per script | 64 meshes, pipelines and render types together, `IllegalStateException` |

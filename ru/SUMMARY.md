@@ -58,6 +58,7 @@
   * [Путевые точки](extras/waypoints.md)
   * [Сообщения в группе](extras/party.md)
   * [Папка assets](extras/assets.md)
+  * [HTTP-запросы](extras/http.md)
   * [Песочница и лимиты](extras/limits.md)
   * [Версии API](extras/api-versions.md)
   * [MCP для ИИ-агентов](extras/mcp.md)

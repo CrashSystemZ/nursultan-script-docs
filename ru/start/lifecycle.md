@@ -65,6 +65,8 @@ whenInGame { enabled = true }
 | `assets` | `Assets` | чтение из `scripts/assets` — [Папка assets](../extras/assets.md) (API 2) |
 | `sound` | `Sound` | проигрывание `.wav` и `.ogg` из `scripts/assets` — [Папка assets](../extras/assets.md) (API 9) |
 | `clipboard` | `Clipboard` | системный буфер обмена — [Сообщения](../ui/messages.md) (API 2) |
+| `http` | `Http` | запросы к объявленным адресам — [HTTP-запросы](../extras/http.md) (API 11) |
+| `json` | `Json` | разбор и сборка JSON — [HTTP-запросы](../extras/http.md#json) (API 11) |
 | `filters` | `EntityFilters` | готовые предикаты сущностей — [Сущности и фильтры](../game/entities.md) |
 | `keys` | `Keys` | состояние клавиатуры и мыши — [Клавиши и бинды](../actions/keys.md) |
 | `party` | `Party` | данные группы и шина сообщений скриптов — [Сообщения в группе](../extras/party.md) (API 4) |
@@ -105,6 +107,8 @@ whenInGame { enabled = true }
 | `client.assets()` | `Assets` | чтение файлов из `scripts/assets` (API 2) |
 | `client.sound()` | `Sound` | проигрывание `.wav` и `.ogg` из `scripts/assets` — [Папка assets](../extras/assets.md) (API 9) |
 | `client.clipboard()` | `Clipboard` | чтение и запись системного буфера (API 2) |
+| `client.http()` | `Http` | запросы к объявленным адресам — [HTTP-запросы](../extras/http.md) (API 11) |
+| `client.json()` | `Json` | разбор и сборка JSON, работает и после выгрузки (API 11) |
 | `client.commands()` | `Commands` | регистрация команд с префиксом `.` — [Свои команды](../extras/commands.md) |
 | `client.modules()` | `Modules` | реестр модулей клиента — [Модули клиента](../extras/modules.md) |
 | `client.waypoints()` | `Waypoints` | менеджер путевых точек — [Путевые точки](../extras/waypoints.md) |

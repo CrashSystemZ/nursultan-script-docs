@@ -188,6 +188,19 @@ API 11 следует за Minecraft 26.4: членов, у которых пр�
 | `UniformWriter` | [Шейдеры](../ui/shaders.md) |
 | `gpu.instanceFormat(attributes...)` | [Своя геометрия](../ui/gpu.md) |
 | `VertexAttribute.name()` | [Своя геометрия](../ui/gpu.md) |
+| `@file:AllowHttp(urls)` | [HTTP-запросы](http.md) |
+| `client.http()` | [HTTP-запросы](http.md) |
+| `client.json()` | [HTTP-запросы](http.md) |
+| `http` | [HTTP-запросы](http.md) |
+| `json` | [HTTP-запросы](http.md) |
+| `json { }` | [HTTP-запросы](http.md) |
+| `Http` | [HTTP-запросы](http.md) |
+| `HttpRequest` | [HTTP-запросы](http.md) |
+| `HttpResponse` | [HTTP-запросы](http.md) |
+| `Json` | [HTTP-запросы](http.md) |
+| `JsonValue` | [HTTP-запросы](http.md) |
+| `JsonObject` | [HTTP-запросы](http.md) |
+| `JsonArray` | [HTTP-запросы](http.md) |
 
 | Убрано или изменено в 11 | Где описано |
 |---|---|
