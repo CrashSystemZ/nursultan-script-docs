@@ -1,22 +1,35 @@
 # Шейдеры
 
-`client.shaders().compile(name, fragmentSource)` — или короткая форма `shader(...)` на верхнем уровне — регистрирует GLSL-программу; клиент собирает её лениво, на рендер-потоке, при первой отрисовке. Униформы лежат на хэндле и снимаются снимком в момент постановки команды отрисовки; рисуют через [`render.shader(...)`](render-2d.md) или [пайплайн `gpu`](gpu.md).
+`client.shaders().compile(name, fragmentSource)` — или короткая форма `shader(...)` на верхнем уровне — регистрирует GLSL-программу на диалекте Minecraft 26.4, объявляет её uniform-блоки и сэмплеры и хранит их значения, пока отрисовка их не запишет; рисуют через [`render.shader(...)`](render-2d.md) или [пайплайн `gpu`](gpu.md).
 
 ```kotlin
 val glow = shader("glow", """
     #version 330
-    out vec4 out_color;
-    uniform float u_time;
-    uniform vec3 u_color;
-    uniform float u_alpha;
+    #extension GL_ARB_separate_shader_objects : require
+
+    layout(location = 2) in vec2 in_uv;
+    layout(location = 0) out vec4 out_color;
+
+    layout(std140) uniform ScriptQuad {
+        mat4 u_projection;
+        mat4 u_view;
+        vec4 u_rect;
+        vec2 u_resolution;
+        float u_time;
+    };
+
+    layout(std140) uniform Glow {
+        vec4 u_color;
+    };
+
     void main() {
-        out_color = vec4(u_color, u_alpha * (0.5 + 0.5 * sin(u_time * 2.0)));
+        out_color = vec4(u_color.rgb, u_color.a * (0.5 + 0.5 * sin(u_time * 2.0)));
     }
-""")
+""").uniform("Glow")
 
 on<Render2DEvent> { e ->
-    glow.set("u_color", 0.35f, 0.78f, 1.0f)
-    glow.set("u_alpha", 0.6f)
+    // цвет и альфа свечения
+    glow.set("Glow") { it.putVec4(0.35f, 0.78f, 1.0f, 0.6f) }
     e.render().shader(glow, 8f, 8f, 160f, 40f)
 }
 ```
@@ -26,56 +39,101 @@ on<Render2DEvent> { e ->
 | Метод | Тип | Описание |
 | --- | --- | --- |
 | `shader(name, fragmentSource, vertexSource)` | `Shader` | короткая форма на верхнем уровне, `vertexSource` по умолчанию null |
-| `client.shaders().compile(name, fragmentSource)` | `Shader` | только фрагментная стадия, вершинная — встроенная |
+| `client.shaders().compile(name, fragmentSource)` | `Shader` | только фрагментная стадия, вершинная — встроенная (API 11) (бросает `IllegalArgumentException` на пустом `fragmentSource`) |
 | `client.shaders().compile(name, fragmentSource, vertexSource)` | `Shader` | null или пустой `vertexSource` — берётся встроенная стадия (бросает `IllegalStateException`, когда сессия скрипта закрыта) |
 
-Компиляция идёт на рендер-потоке при первой отрисовке, поэтому шейдер, который ни разу не рисовали, не собирается. Ошибки сборки уходят в консоль скрипта, шейдер не даёт пикселей, а все шейдеры уничтожаются при закрытии сессии скрипта.
+Сборка начинается с первой отрисовки и идёт не на рендер-потоке; пока она не закончится, а это несколько кадров, отрисовки пропускаются (API 11).
+Неудачная сборка пишется в консоль скрипта один раз на каждое сообщение, а все шейдеры уничтожаются при закрытии сессии скрипта.
+
+## Диалект
+
+| Конструкция | Описание |
+| --- | --- |
+| `#version 330` | первая строка обеих стадий, компилируется в SPIR-V для Vulkan и OpenGL (API 11) |
+| `#extension GL_ARB_separate_shader_objects : require` | вторая строка обеих стадий (API 11) |
+| `layout(location = N) in` / `out` | на каждом входе и выходе; выходы вершинной стадии встречаются со входами фрагментной по location (API 11) |
+| `layout(std140) uniform Name { ... };` | единственная форма униформ, кроме сэмплеров, объявляется через `uniform(Name)` (API 11) |
+| `uniform sampler2D name;` | текстура, объявляется через `sampler(name)` (API 11) |
+| `gl_VertexIndex` | номер вершины; `gl_VertexID` не компилируется (API 11) |
+| входы вершинной стадии | сопоставляются с [форматом вершины](gpu.md) по имени атрибута (API 11) |
+| глубина | reversed-Z: ближняя плоскость 1, дальняя 0 (API 11) |
+
+Одиночные `uniform float x;`, входы и выходы без location и `gl_VertexID` не компилируются; текст компилятора лежит в `error()`.
 
 ## Проверить сборку
 
 | Метод | Тип | Описание |
 | --- | --- | --- |
 | `name()` | `String` | имя, переданное в `compile` |
-| `ready()` | `boolean` | true после успешной сборки и до уничтожения, false до первой отрисовки |
-| `error()` | `String?` | текст ошибки компиляции с подставленными именами стадий, null до падения |
+| `ready()` | `boolean` | true, когда собрался хоть один пайплайн этого шейдера, false до первой отрисовки и после уничтожения (API 11) |
+| `error()` | `String?` | сообщение компилятора последнего упавшего пайплайна, `vertex`/`fragment` вместо id шейдера, null до падения (API 11) |
 
-## Униформы
+## Объявить блоки и сэмплеры
 
 | Метод | Тип | Описание |
 | --- | --- | --- |
-| `set(uniform, float)` | `Shader` | uniform типа float |
-| `set(uniform, x, y)` | `Shader` | uniform типа vec2 |
-| `set(uniform, x, y, z)` | `Shader` | uniform типа vec3 |
-| `set(uniform, x, y, z, w)` | `Shader` | uniform типа vec4 |
-| `set(uniform, int)` | `Shader` | uniform типа int |
-| `set(uniform, boolean)` | `Shader` | uniform типа int, 1 или 0 |
-| `setArray(uniform, float[])` | `Shader` | длина 2/3/4 даёт vec2/vec3/vec4, остальные — массив float, null и пустой игнорируются |
-| `setMat4(uniform, float[])` | `Shader` | mat4 по столбцам, игнорируется, если не ровно 16 float (API 2) |
+| `uniform(block)` | `Shader` | объявляет std140 uniform-блок по его имени в GLSL (API 11) (бросает `IllegalStateException` после первой отрисовки или сверх 11 блоков) |
+| `sampler(name)` | `Shader` | объявляет `sampler2D` по его имени в GLSL (API 11) (бросает `IllegalStateException` после первой отрисовки или сверх 12 сэмплеров) |
 
-Значения лежат на хэндле, а не заливаются сразу; null в имени униформы игнорируется. Имена, которых нет в собранной программе, запоминаются один раз и дальше пропускаются без ошибки.
+Оба бросают `IllegalArgumentException` на имени, которое не идентификатор GLSL или уже объявлено.
+У каждого объявленного блока и сэмплера должно быть значение, иначе отрисовка пропускается.
+
+## Uniform-блоки
+
+| Метод | Тип | Описание |
+| --- | --- | --- |
+| `set(block, writer)` | `Shader` | сразу вызывает `writer` и сохраняет записанные байты как значение блока (API 11) (бросает `IllegalArgumentException` на необъявленном блоке, пустой записи или больше 16384 байт) |
+
+### UniformWriter
+
+| Метод | Тип | Описание |
+| --- | --- | --- |
+| `putFloat(value)` | `UniformWriter` | `float`, выравнивание 4 байта (API 11) |
+| `putInt(value)` | `UniformWriter` | `int`, выравнивание 4 байта (API 11) |
+| `putVec2(x, y)` | `UniformWriter` | `vec2`, выравнивание 8 байт (API 11) |
+| `putVec3(x, y, z)` | `UniformWriter` | `vec3`, выравнивание 16 байт (API 11) |
+| `putVec4(x, y, z, w)` | `UniformWriter` | `vec4`, выравнивание 16 байт (API 11) |
+| `putIVec2(x, y)` | `UniformWriter` | `ivec2`, выравнивание 8 байт (API 11) |
+| `putIVec3(x, y, z)` | `UniformWriter` | `ivec3`, выравнивание 16 байт (API 11) |
+| `putIVec4(x, y, z, w)` | `UniformWriter` | `ivec4`, выравнивание 16 байт (API 11) |
+| `putMat4(columnMajor)` | `UniformWriter` | `mat4` из 16 float по столбцам, выравнивание 16 байт (API 11) (бросает `IllegalArgumentException`, если не ровно 16 float) |
+| `align(bytes)` | `UniformWriter` | пропускает до ближайшего кратного `bytes` (API 11) (бросает `IllegalArgumentException` меньше 1) |
+
+Члены пишутся в порядке их объявления в GLSL; каждый `put` выравнивает по правилам std140 для своего типа, а сохранённый размер округляется вверх до 16 байт.
+Элементы массивов и члены структур в std140 выровнены по 16 байт: перед каждым — `align(16)`.
 
 ## Текстуры
 
 | Метод | Тип | Описание |
 | --- | --- | --- |
-| `set(uniform, texture)` | `Shader` | привязывает `sampler2D` к следующему юниту, чужой `Texture` удаляет униформу |
-| `set(uniform, texture, filter, wrap)` | `Shader` | то же плюс GL-сэмплер, только на пути `gpu` render type — под `render.shader` текстура вообще не привязывается (API 2) |
+| `set(sampler, texture)` | `Shader` | привязывает текстуру к объявленному сэмплеру, `NEAREST` и `CLAMP` (API 11) (бросает `IllegalArgumentException` на необъявленном сэмплере) |
+| `set(sampler, texture, filter, wrap)` | `Shader` | то же с этими фильтром и повтором, на любом пути отрисовки (API 11) |
+
+null или чужой `Texture` убирает значение сэмплера; текстура, которая ещё не загружена, пропускает отрисовку. Хэндлы `Texture` берутся из [`client.textures()`](render-2d.md).
 
 ### TextureFilter
 
 | Константа | Описание |
 | --- | --- |
-| `TextureFilter.NEAREST` | `GL_NEAREST` на min и mag |
-| `TextureFilter.LINEAR` | `GL_LINEAR` на min и mag |
+| `TextureFilter.NEAREST` | ближайший тексель при уменьшении и увеличении |
+| `TextureFilter.LINEAR` | билинейная выборка при уменьшении и увеличении |
 
 ### TextureWrap
 
 | Константа | Описание |
 | --- | --- |
-| `TextureWrap.CLAMP` | `GL_CLAMP_TO_EDGE` по S и T |
-| `TextureWrap.REPEAT` | `GL_REPEAT` по S и T |
+| `TextureWrap.CLAMP` | прижатие к краю по u и v |
+| `TextureWrap.REPEAT` | повтор по u и v |
 
-Юниты раздаются в порядке установки текстур, начиная с 0; текстура с `glId()` равным 0 пропускается. Хэндлы `Texture` берутся из [`client.textures()`](render-2d.md).
+## Блоки, которые заполняет клиент
+
+| Блок | Описание |
+| --- | --- |
+| `ScriptQuad` | заполняет `render.shader` на каждом кваде; под `gpu` со встроенной вершинной стадией его `set` делаешь ты (API 11) |
+| `Projection` | `mat4` проекции кадра, reversed-Z; объявляй, но не делай `set` (API 11) |
+| `View` | `mat4` поворота камеры кадра, позиции относительно камеры; объявляй, но не делай `set` (API 11) |
+
+`render.shader` и встроенная вершинная стадия объявляют `ScriptQuad` сами; `Projection` и `View` в обоих событиях рендера — это камера мира.
 
 ## Встроенный вершинный шейдер
 
@@ -85,7 +143,7 @@ on<Render2DEvent> { e ->
 
 | Атрибут | Тип | Описание |
 | --- | --- | --- |
-| `pos` | `vec3` | location 0, позиция угла в пикселях фреймбуфера, z — ноль |
+| `pos` | `vec3` | location 0, позиция угла в пикселях цели, начало слева сверху, z — ноль |
 | `uv` | `vec2` | location 1, UV по нарисованному прямоугольнику, 0..1 |
 | `color` | `vec4` | location 2, цвет вершины в порядке BGRA |
 
@@ -93,39 +151,45 @@ on<Render2DEvent> { e ->
 
 | Выход | Тип | Описание |
 | --- | --- | --- |
-| `in_pos` | `vec4` | `u_projection * u_view * vec4(pos, 1.0)` |
-| `in_screen_pos` | `vec2` | `pos.xy`, пиксели фреймбуфера |
-| `in_uv` | `vec2` | `uv`, 0..1 по прямоугольнику |
-| `in_color` | `vec4` | `color.bgra`, то есть RGBA |
+| `in_pos` | `vec4` | location 0, `u_projection * u_view * vec4(pos, 1.0)` (API 11) |
+| `in_screen_pos` | `vec2` | location 1, `pos.xy`, пиксели цели (API 11) |
+| `in_uv` | `vec2` | location 2, `uv`, 0..1 по прямоугольнику (API 11) |
+| `in_color` | `vec4` | location 3, `color.bgra`, то есть RGBA (API 11) |
 
-### Встроенные униформы
+### ScriptQuad
 
-| Униформа | Тип | Описание |
+| Член | Тип | Описание |
 | --- | --- | --- |
-| `u_projection` | `mat4` | текущая матрица проекции |
+| `u_projection` | `mat4` | ортопроекция на цель в пикселях, начало слева сверху |
 | `u_view` | `mat4` | единичная матрица |
-| `u_time` | `float` | монотонные секунды с инициализации класса |
-| `u_resolution` | `vec2` | ширина и высота фреймбуфера в пикселях |
 | `u_rect` | `vec4` | x, y, ширина и высота, переданные в `render.shader` |
+| `u_resolution` | `vec2` | ширина и высота цели в пикселях |
+| `u_time` | `float` | монотонные секунды с инициализации класса |
 
-Каждая из пяти заполняется, только если собранная программа её объявляет, и только на пути `render.shader` — [отрисовка через `gpu`](gpu.md) встроенных униформ не даёт. Фрагментная стадия читает четыре выхода выше как `in` с тем же именем и типом.
+Фрагментная стадия читает выходы по location из таблицы выше и объявляет `ScriptQuad` ровно как ниже, чтобы читать его члены.
 
 Стадия целиком:
 
 ```glsl
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-layout(location=0) in vec3 pos;
-layout(location=1) in vec2 uv;
-layout(location=2) in vec4 color;
+layout(location = 0) in vec3 pos;
+layout(location = 1) in vec2 uv;
+layout(location = 2) in vec4 color;
 
-out vec4 in_pos;
-out vec2 in_screen_pos;
-out vec2 in_uv;
-out vec4 in_color;
+layout(std140) uniform ScriptQuad {
+    mat4 u_projection;
+    mat4 u_view;
+    vec4 u_rect;
+    vec2 u_resolution;
+    float u_time;
+};
 
-uniform mat4 u_projection;
-uniform mat4 u_view;
+layout(location = 0) out vec4 in_pos;
+layout(location = 1) out vec2 in_screen_pos;
+layout(location = 2) out vec2 in_uv;
+layout(location = 3) out vec4 in_color;
 
 void main() {
     in_uv = uv;

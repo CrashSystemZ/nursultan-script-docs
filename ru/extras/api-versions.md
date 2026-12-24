@@ -8,7 +8,7 @@ requireApi(2)
 name("Mesh demo")
 
 // gpu появился в API 2; на клиенте v1 этот файл не загрузится
-val format = gpu.format(VertexAttribute.floats(3), VertexAttribute.color())
+val format = gpu.format(VertexAttribute.floats("pos", 3), VertexAttribute.color("color"))
 val mesh = gpu.indexedMesh(format)
 ```
 
@@ -182,6 +182,12 @@ API 11 следует за Minecraft 26.4: членов, у которых пр�
 | `living.swingHand()` | [Сущности и фильтры](../game/entities.md) |
 | `living.swingAnimation()` | [Сущности и фильтры](../game/entities.md) |
 | `living.swingDurationTicks()` | [Сущности и фильтры](../game/entities.md) |
+| `shader.uniform(block)` | [Шейдеры](../ui/shaders.md) |
+| `shader.sampler(name)` | [Шейдеры](../ui/shaders.md) |
+| `shader.set(block, writer)` | [Шейдеры](../ui/shaders.md) |
+| `UniformWriter` | [Шейдеры](../ui/shaders.md) |
+| `gpu.instanceFormat(attributes...)` | [Своя геометрия](../ui/gpu.md) |
+| `VertexAttribute.name()` | [Своя геометрия](../ui/gpu.md) |
 
 | Убрано или изменено в 11 | Где описано |
 |---|---|
@@ -202,6 +208,20 @@ API 11 следует за Minecraft 26.4: членов, у которых пр�
 | `KeyEvent.mods()`, `bind.mods()`, `hotkey.mods()` несут маски модификаторов 26.4 | [Клавиши и бинды](../actions/keys.md) |
 | `keys.mouseDown(button)` принимает кнопки 26.4 1..8: 1 левая, 2 средняя, 3 правая | [Клавиши и бинды](../actions/keys.md) |
 | `Key.F25` убрана, в 26.4 нет F25 | [Клавиши и бинды](../actions/keys.md) |
+| GLSL шейдеров — диалект 26.4: `layout(location)` на каждом in/out, std140-блоки, `gl_VertexIndex`; старые исходники не компилируются | [Шейдеры](../ui/shaders.md) |
+| `shader.set(uniform, float)`, `set(uniform, x, y)`, `set(uniform, x, y, z)`, `set(uniform, x, y, z, w)`, `set(uniform, int)`, `set(uniform, boolean)`, `setArray`, `setMat4` убраны, бери блок и `shader.set(block, writer)` | [Шейдеры](../ui/shaders.md) |
+| `shader.set(sampler, texture)` и `set(sampler, texture, filter, wrap)` требуют `shader.sampler(name)` и привязывают на любом пути отрисовки | [Шейдеры](../ui/shaders.md) |
+| `shader.ready()` становится true через несколько кадров после первой отрисовки, сборка идёт не на рендер-потоке | [Шейдеры](../ui/shaders.md) |
+| `shader.error()` несёт сообщение SPIR-V-компилятора или проверки пайплайна | [Шейдеры](../ui/shaders.md) |
+| униформы встроенной вершинной стадии — блок `ScriptQuad`, её выходы стоят на location 0..3 | [Шейдеры](../ui/shaders.md) |
+| `VertexAttribute(count, type, normalized, instanced)` заменён на `VertexAttribute(name, count, type)`; `normalized()`, `instanced()`, `perInstance()` убраны, бери `gpu.instanceFormat` | [Своя геометрия](../ui/gpu.md) |
+| `VertexAttribute.floats(count)`, `ints(count)`, `color()` первым аргументом принимают имя входа шейдера | [Своя геометрия](../ui/gpu.md) |
+| `renderType.draw()` записывает в идущее событие рендера и отдаёт `boolean`; `drawInstanced()` убран, `draw()` у `instancedRenderType` рисует инстансы | [Своя геометрия](../ui/gpu.md) |
+| `gpu.instancedRenderType(pipeline, mesh, verticesPerInstance)` требует меш с `instanceFormat` и `verticesPerInstance` от 1 | [Своя геометрия](../ui/gpu.md) |
+| `DrawMode.LINES` и `LINE_STRIP` — это `DEBUG_LINES` и `DEBUG_LINE_STRIP` из 26.4; `POINTS` требует `gl_PointSize` | [Своя геометрия](../ui/gpu.md) |
+| `DepthMode.TEST` и `TEST_AND_WRITE` проверяют глубину reversed-Z, больше или равно | [Своя геометрия](../ui/gpu.md) |
+| мешу больше не нужен рендер-поток для первой записи | [Своя геометрия](../ui/gpu.md) |
+| ограничены uniform-блоки на шейдер, сэмплеры на шейдер и байты в uniform-блоке | [Песочница и лимиты](../extras/limits.md) |
 | `texture.glId()` убран, в 26.4 на Vulkan нет GL id; `ready()` равен true после заливки | [Рендер 2D](../ui/render-2d.md#текстуры) |
 | `user.avatarTextureId()` убран; `user.avatar()` равен null, когда аватара нет | [Твой аккаунт](user.md) |
 | `Render3DEvent.projectionMatrix()` в reversed-Z: ближняя глубина 1, дальняя 0 | [Список событий](../events/reference.md) |

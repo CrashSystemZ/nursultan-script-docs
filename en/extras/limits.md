@@ -93,5 +93,8 @@ Each takes a `String message`; `ScriptException` also has a `(message, cause)` c
 | attributes per vertex format | 16, `IllegalArgumentException` |
 | vertices per mesh | 1 048 576, `IllegalStateException` |
 | indices per mesh | 4 194 304, `IllegalStateException` |
+| uniform blocks per shader | 11, `IllegalStateException` (API 11) |
+| samplers per shader | 12, `IllegalStateException` (API 11) |
+| bytes per uniform block | 16384, `IllegalArgumentException` (API 11) |
 
 Mesh buffers are freed while the script is switched off; the resources still count against the 64 until the script unloads.

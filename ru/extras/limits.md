@@ -93,5 +93,8 @@ on<ClientTickEvent> {
 | атрибутов на формат вершины | 16, `IllegalArgumentException` |
 | вершин в меше | 1 048 576, `IllegalStateException` |
 | индексов в меше | 4 194 304, `IllegalStateException` |
+| uniform-блоков на шейдер | 11, `IllegalStateException` (API 11) |
+| сэмплеров на шейдер | 12, `IllegalStateException` (API 11) |
+| байт в uniform-блоке | 16384, `IllegalArgumentException` (API 11) |
 
 Буферы мешей освобождаются, пока скрипт выключен; в лимит 64 эти ресурсы считаются до выгрузки скрипта.

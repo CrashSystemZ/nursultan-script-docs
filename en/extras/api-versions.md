@@ -8,7 +8,7 @@ requireApi(2)
 name("Mesh demo")
 
 // gpu arrived in API 2; on a v1 client this file refuses to load
-val format = gpu.format(VertexAttribute.floats(3), VertexAttribute.color())
+val format = gpu.format(VertexAttribute.floats("pos", 3), VertexAttribute.color("color"))
 val mesh = gpu.indexedMesh(format)
 ```
 
@@ -182,6 +182,12 @@ API 11 follows Minecraft 26.4: members whose vanilla counterpart was removed are
 | `living.swingHand()` | [Entities and filters](../game/entities.md) |
 | `living.swingAnimation()` | [Entities and filters](../game/entities.md) |
 | `living.swingDurationTicks()` | [Entities and filters](../game/entities.md) |
+| `shader.uniform(block)` | [Shaders](../ui/shaders.md) |
+| `shader.sampler(name)` | [Shaders](../ui/shaders.md) |
+| `shader.set(block, writer)` | [Shaders](../ui/shaders.md) |
+| `UniformWriter` | [Shaders](../ui/shaders.md) |
+| `gpu.instanceFormat(attributes...)` | [Your own geometry](../ui/gpu.md) |
+| `VertexAttribute.name()` | [Your own geometry](../ui/gpu.md) |
 
 | Removed or changed in 11 | Documented on |
 |---|---|
@@ -202,6 +208,20 @@ API 11 follows Minecraft 26.4: members whose vanilla counterpart was removed are
 | `KeyEvent.mods()`, `bind.mods()`, `hotkey.mods()` carry 26.4 modifier masks | [Keys and binds](../actions/keys.md) |
 | `keys.mouseDown(button)` takes 26.4 buttons 1..8: 1 left, 2 middle, 3 right | [Keys and binds](../actions/keys.md) |
 | `Key.F25` removed, 26.4 has no F25 | [Keys and binds](../actions/keys.md) |
+| shader GLSL is the 26.4 dialect: `layout(location)` on every in/out, std140 blocks, `gl_VertexIndex`; older sources fail to compile | [Shaders](../ui/shaders.md) |
+| `shader.set(uniform, float)`, `set(uniform, x, y)`, `set(uniform, x, y, z)`, `set(uniform, x, y, z, w)`, `set(uniform, int)`, `set(uniform, boolean)`, `setArray`, `setMat4` removed, use a block and `shader.set(block, writer)` | [Shaders](../ui/shaders.md) |
+| `shader.set(sampler, texture)` and `set(sampler, texture, filter, wrap)` need `shader.sampler(name)` and bind on every draw path | [Shaders](../ui/shaders.md) |
+| `shader.ready()` turns true a few frames after the first draw, the compile runs off the render thread | [Shaders](../ui/shaders.md) |
+| `shader.error()` carries the SPIR-V compiler's or the pipeline check's message | [Shaders](../ui/shaders.md) |
+| the built-in vertex stage's uniforms are the `ScriptQuad` block, its outputs sit at locations 0..3 | [Shaders](../ui/shaders.md) |
+| `VertexAttribute(count, type, normalized, instanced)` replaced by `VertexAttribute(name, count, type)`; `normalized()`, `instanced()`, `perInstance()` removed, use `gpu.instanceFormat` | [Your own geometry](../ui/gpu.md) |
+| `VertexAttribute.floats(count)`, `ints(count)`, `color()` take the shader input name first | [Your own geometry](../ui/gpu.md) |
+| `renderType.draw()` records into the running render event and returns `boolean`; `drawInstanced()` removed, `draw()` of an `instancedRenderType` draws instances | [Your own geometry](../ui/gpu.md) |
+| `gpu.instancedRenderType(pipeline, mesh, verticesPerInstance)` needs an `instanceFormat` mesh and `verticesPerInstance` of 1 or more | [Your own geometry](../ui/gpu.md) |
+| `DrawMode.LINES` and `LINE_STRIP` are 26.4 `DEBUG_LINES` and `DEBUG_LINE_STRIP`; `POINTS` needs `gl_PointSize` | [Your own geometry](../ui/gpu.md) |
+| `DepthMode.TEST` and `TEST_AND_WRITE` test reversed-Z depth, greater or equal | [Your own geometry](../ui/gpu.md) |
+| a mesh no longer needs the render thread for its first write | [Your own geometry](../ui/gpu.md) |
+| uniform blocks per shader, samplers per shader and bytes per uniform block are limited | [Sandbox and limits](../extras/limits.md) |
 | `texture.glId()` removed, 26.4 has no GL ids on Vulkan; `ready()` is true once uploaded | [2D render](../ui/render-2d.md#textures) |
 | `user.avatarTextureId()` removed; `user.avatar()` is null when there is no avatar | [Your account](user.md) |
 | `Render3DEvent.projectionMatrix()` is reversed-Z: near depth 1, far 0 | [Event list](../events/reference.md) |
