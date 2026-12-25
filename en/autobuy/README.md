@@ -35,6 +35,8 @@ Click the **three dots** on the right of a row (or **right-click** the row) to o
 | --- | --- |
 | **Max Price for Item** | Your price ceiling. Counted **per unit**: a stack of 16 for 32,000 is 2,000 apiece. While this is `0`, the item is never bought |
 | **Include in Auto Parser** | Lets the auto-parser overwrite this item's price. On by default |
+| **Min Count** | Stackable items only. Listings below that count are skipped |
+| **Min Durability Percentage** | Damageable items only. Filters out worn-out armor and tools. 50 % by default |
 | **Ignore Thorns** | Armor only. Skips pieces enchanted with Thorns. On by default |
 
 You can type prices by hand, but the auto-parser is faster.
@@ -117,7 +119,7 @@ Auto Buy and Auto Parser only turn on inside a world: join a server first.
 
 ### Nothing gets bought even though listings exist
 
-Usually the price: "Max Price for Item" is still zero, or below market. Also check that the item's switch is on and that you can afford the whole listing, not just one unit.
+Usually the price: "Max Price for Item" is still zero, or below market. Also check that the item's switch is on and that you can afford the whole listing, not just one unit. "Min Count" or "Min Durability Percentage" may also have filtered the listing out.
 
 ### The auto-parser turned off early
 
