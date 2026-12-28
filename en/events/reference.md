@@ -1,6 +1,6 @@
 # Event list
 
-54 events, grouped by area. Every one fires on the Minecraft client thread except `PacketReceiveEvent` and `PacketSendEvent`. An event with no member table carries no payload. Subscribing, cancelling and options are on [Subscribing](basics.md).
+56 events, grouped by area. Every one fires on the Minecraft client thread except `PacketReceiveEvent` and `PacketSendEvent`. An event with no member table carries no payload. Subscribing, cancelling and options are on [Subscribing](basics.md).
 
 ```kotlin
 on<BlockHitEvent> {
@@ -146,6 +146,7 @@ Cancelling skips the cobweb slowdown.
 | `AttackEvent` | yes | before the client attacks an entity |
 | `AttackedEvent` | no | after an attack went through |
 | `TargetUpdateEvent` | no | the client's combat target changed or timed out |
+| `CrystalAuraRotationEvent` | yes | CrystalAura is about to turn the head for an action or a hold (API 15) |
 
 ### AttackEvent
 
@@ -170,6 +171,38 @@ Cancelling aborts the attack entirely — no swing, no packet, and the attack co
 | `lost()` | `boolean` | true when `target()` is null |
 
 Published by the client's target tracker: with no combat module running and no `combat.markTarget(...)` call it never fires.
+
+### CrystalAuraRotationEvent
+
+| Method | Type | Description |
+|---|---|---|
+| `action()` | `CrystalAuraRotationEvent.Action` | what the module turns for |
+| `x()` | `int` | target block X, the block under the crystal for `ATTACK` |
+| `y()` | `int` | target block Y, the block under the crystal for `ATTACK` |
+| `z()` | `int` | target block Z, the block under the crystal for `ATTACK` |
+| `side()` | [`Side?`](../game/raycast.md) | block face to hit, null when any face works |
+| `entity()` | [`Entity?`](../game/entities.md) | crystal being attacked, null when the target is a block |
+| `item()` | [`Item?`](../game/inventory.md) | item used on the block, null when attacking, detonating or digging |
+| `point()` | [`Vec`](../game/math.md) | point to hit, world coordinates |
+| `hits(rotation)` | `boolean` | true when the rotation, snapped to the mouse grid, hits the target |
+| `rotation()` | [`Rotation?`](../game/math.md#rotation) | rotation set by a script, null when the module picks its own |
+| `rotation(value)` | `void` | replaces the module's rotation; snapped to the mouse grid |
+| `backRotation()` | [`BackRotation?`](../actions/rotations.md#returning-the-head) | head return set in this handler, null until it is set |
+| `backRotation(value)` | `void` | replaces the module's return of the head to the camera |
+
+Cancelling skips the action for this tick and keeps the head still; on `HOLD` it ends the hold and the head returns to the camera.
+A rotation set here that misses the target skips the action too; `HOLD` repeats the target of the last action.
+
+### CrystalAuraRotationEvent.Action
+
+| Constant | Description |
+|---|---|
+| `ATTACK` | hits a crystal |
+| `PLACE` | places a crystal, obsidian, an anchor or a glowstone block |
+| `CHARGE` | charges an anchor with glowstone |
+| `DETONATE` | blows up an anchor |
+| `DIG` | digs a block |
+| `HOLD` | no action, keeps looking at the last target, up to 10 ticks |
 
 ## Blocks
 
@@ -407,6 +440,7 @@ Runs on the calling thread. For both events only packets the client can decode r
 | `CameraEvent` | yes | every frame, after the camera position was computed |
 | `PerspectiveEvent` | no | the point of view changed to a different value (API 2) |
 | `RenderCrosshairEvent` | yes | the vanilla crosshair is about to be drawn (API 2) |
+| `RenderHotbarEvent` | yes | before the hotbar, health, food, armor and experience render (API 16) |
 | `RenderItemEvent` | yes | before the first-person swing transform is applied |
 | `BlockOutlineEvent` | yes | before the targeted block outline is drawn |
 | `SwingSpeedEvent` | no | a hand swing starts and the game asks how long it lasts |

@@ -1,6 +1,6 @@
 # API versions
 
-`ApiVersion.CURRENT` is 14. `requireApi(n)` fails the script at load when the running client is older; it cannot rescue a compile error, because a name that does not exist on the older SDK never compiles in the first place.
+`ApiVersion.CURRENT` is 17. `requireApi(n)` fails the script at load when the running client is older; it cannot rescue a compile error, because a name that does not exist on the older SDK never compiles in the first place.
 
 ```kotlin
 requireApi(2)
@@ -16,11 +16,11 @@ val mesh = gpu.indexedMesh(format)
 
 | Method | Type | Description |
 |---|---|---|
-| `ApiVersion.CURRENT` | `int` | script API version of this client, currently 14 |
+| `ApiVersion.CURRENT` | `int` | script API version of this client, currently 17 |
 | `ApiVersion.require(minimum)` | `void` | static (throws `ScriptApiException` when `CURRENT` < `minimum`) |
 | `requireApi(minimum)` | `Unit` | the DSL form of `ApiVersion.require` (throws `ScriptApiException` when `CURRENT` < `minimum`) |
 
-`ApiVersion` has a private constructor: no instance, only the two static members, and the client appends `this client provides v14` to every `Unresolved reference` compile error.
+`ApiVersion` has a private constructor: no instance, only the two static members, and the client appends `this client provides v17` to every `Unresolved reference` compile error.
 Packet records follow the Minecraft version, not this number — see [Packets](../actions/packets.md).
 
 ## What each version added
@@ -293,6 +293,24 @@ API 13 brings the packet classes back in line with Minecraft 26.3.
 | `Goal`, `Goals` | [Baritone](../actions/baritone.md) |
 | `BaritonePathEvent` | [Event list](../events/reference.md) |
 | `container.carried()` | [Containers](../game/containers.md) |
+
+### API 15
+
+| Added in 15 | Documented on |
+|---|---|
+| `CrystalAuraRotationEvent` | [Event list](../events/reference.md) |
+
+### API 16
+
+| Added in 16 | Documented on |
+|---|---|
+| `RenderHotbarEvent` | [Event list](../events/reference.md) |
+
+### API 17
+
+| Added in 17 | Documented on |
+|---|---|
+| `sound.play` and `sound.loop` decode `.mp3` | [The assets folder](assets.md) |
 
 Nothing is gated per member: every addition above is present unconditionally in a client of that version, and `requireApi(n)` is the only check that exists.
 API 1 is the surface that carries no marker at all; API 2 members are marked `(API 2)` in the tables of the page that documents them.

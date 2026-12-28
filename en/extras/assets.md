@@ -39,7 +39,7 @@ Paths are relative to `scripts/assets`, forward or backslash separated. Nothing 
 
 ## Playing a sound
 
-`sound` is `client.sound()` and plays a `.wav` or `.ogg` file out of the same folder.
+`sound` is `client.sound()` and plays a `.wav`, `.ogg` or `.mp3` file out of the same folder.
 
 | Method | Type | Description |
 |---|---|---|
@@ -51,7 +51,7 @@ Paths are relative to `scripts/assets`, forward or backslash separated. Nothing 
 | `handle.path()` | `String` | the path the handle was made from (API 9) |
 | `handle.stop()` | `void` | stops that one sound (API 9) |
 
-`.wav` and `.ogg` decode, `.mp3` gives null; paths and rejections are the ones above.
+`.mp3` decodes since API 17, `.wav` and `.ogg` since API 9; paths and rejections are the ones above.
 A sound is flat and `volume` is its only level; every sound of a script stops when it is switched off or unloaded.
 
 | Limit | Value |
