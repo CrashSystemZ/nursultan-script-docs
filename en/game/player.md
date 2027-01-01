@@ -153,6 +153,7 @@ Exhaustion and the healing/starving tick counter are server-side, stay at zero o
 | `player.isBot()` | `boolean` | client bot heuristics; false for self and on FT servers |
 | `player.pingMs()` | `int` | own player-list latency in milliseconds, 0 without an entry |
 | `player.gameMode()` | [`GameMode`](entities.md#players) | current game mode, from the interaction manager |
+| `player.voiceState()` | [`VoiceState`](entities.md#voicestate) | own voice chat state (API 18) |
 | `player.skinTexture()` | [`Texture?`](../ui/render-2d.md) | body skin texture; null for non-client players and while StreamerMode hides skins |
 | `player.isLiving()` | `boolean` | wrapped entity is a living entity |
 | `player.isPlayer()` | `boolean` | wrapped entity is a player |

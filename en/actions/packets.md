@@ -52,6 +52,17 @@ A bundle fires first as `S2CBundlePacket`, then each sub-packet fires separately
 Cancelling a received sub-packet inside a bundle removes it from the bundle; cancelling the `S2CBundlePacket` drops the whole bundle (API 13).
 Both events ignore `EventOptions` — `priority` and `ignoreCancelled` alike.
 
+## Holding
+
+| Method | Type | Description |
+|---|---|---|
+| `PacketReceiveEvent.hold()` | `HeldPacket?` | puts the packet off until `release()`, null when it cannot (API 18) |
+| `held.packet()` | `S2CPacket` | the held packet (API 18) |
+| `held.release()` | `void` | hands the packet to the game, from any thread; a repeated call does nothing (API 18) |
+
+Packets are applied in the order of the `release()` calls, and packets that are not held pass the held ones. The handler that held a packet does not get it again, nor the packets inside a held `S2CBundlePacket`; other scripts see the packet after `release()`.
+`S2CGameJoinPacket`, `S2CPlayerRespawnPacket`, `S2CEnterReconfigurationPacket`, `S2CDisconnectPacket` and everything outside the play phase cannot be held. Before a world change and when the script is switched off everything held is applied, after a disconnect it is dropped.
+
 ## Sending
 
 | Method | Type | Description |

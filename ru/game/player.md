@@ -153,6 +153,7 @@ Exhaustion и тиковый счётчик хила и урона от голо
 | `player.isBot()` | `boolean` | эвристики клиента на бота; false для себя и на FT-серверах |
 | `player.pingMs()` | `int` | свой пинг из списка игроков в миллисекундах, 0 без записи |
 | `player.gameMode()` | [`GameMode`](entities.md#игроки) | текущий режим игры, из менеджера взаимодействия |
+| `player.voiceState()` | [`VoiceState`](entities.md#voicestate) | своё состояние в голосовом чате (API 18) |
 | `player.skinTexture()` | [`Texture?`](../ui/render-2d.md) | текстура скина; null у неклиентских игроков и пока StreamerMode прячет скины |
 | `player.isLiving()` | `boolean` | завёрнутая сущность живая |
 | `player.isPlayer()` | `boolean` | завёрнутая сущность — игрок |

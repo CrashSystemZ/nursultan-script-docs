@@ -1,6 +1,6 @@
 # Версии API
 
-`ApiVersion.CURRENT` равен 17. `requireApi(n)` не даёт скрипту загрузиться на клиенте постарше указанного, но от ошибки компиляции он не спасает: имя, которого в старом SDK нет, не скомпилируется вообще.
+`ApiVersion.CURRENT` равен 18. `requireApi(n)` не даёт скрипту загрузиться на клиенте постарше указанного, но от ошибки компиляции он не спасает: имя, которого в старом SDK нет, не скомпилируется вообще.
 
 ```kotlin
 requireApi(2)
@@ -16,11 +16,11 @@ val mesh = gpu.indexedMesh(format)
 
 | Метод | Тип | Описание |
 |---|---|---|
-| `ApiVersion.CURRENT` | `int` | версия скриптового API этого клиента, сейчас 17 |
+| `ApiVersion.CURRENT` | `int` | версия скриптового API этого клиента, сейчас 18 |
 | `ApiVersion.require(minimum)` | `void` | статический (бросает `ScriptApiException`, когда `CURRENT` < `minimum`) |
 | `requireApi(minimum)` | `Unit` | форма `ApiVersion.require` из DSL (бросает `ScriptApiException`, когда `CURRENT` < `minimum`) |
 
-У `ApiVersion` приватный конструктор: экземпляра нет, только два статических члена, а к каждой ошибке `Unresolved reference` клиент дописывает `this client provides v17`.
+У `ApiVersion` приватный конструктор: экземпляра нет, только два статических члена, а к каждой ошибке `Unresolved reference` клиент дописывает `this client provides v18`.
 Записи пакетов следуют за версией Minecraft, а не за этим номером — см. [Пакеты](../actions/packets.md).
 
 ## Что добавила каждая версия
@@ -311,6 +311,16 @@ API 13 возвращает классы пакетов к виду Minecraft 26
 | Добавлено в 17 | Где описано |
 |---|---|
 | `sound.play` и `sound.loop` декодируют `.mp3` | [Папка assets](assets.md) |
+
+### API 18
+
+| Добавлено в 18 | Где описано |
+|---|---|
+| `player.voiceState()` | [Сущности и фильтры](../game/entities.md) |
+| `VoiceState` | [Сущности и фильтры](../game/entities.md) |
+| `HandRenderEvent` | [Список событий](../events/reference.md) |
+| `PacketReceiveEvent.hold()` | [Пакеты](../actions/packets.md) |
+| `HeldPacket` | [Пакеты](../actions/packets.md) |
 
 Ничего не закрыто пометкой по отдельным членам: всё перечисленное выше есть в клиенте своей версии безусловно, а `requireApi(n)` — единственная проверка.
 API 1 — это та часть, у которой пометки нет вообще; члены API 2 помечены `(API 2)` в таблицах той страницы, которая их описывает.

@@ -209,6 +209,7 @@ Effect ids are compared exactly: `hasEffect("minecraft:speed")` matches, `hasEff
 |---|---|---|
 | `player.pingMs()` | `int` | player-list latency in milliseconds, 0 without an entry |
 | `player.gameMode()` | `GameMode` | player-list game mode, `SURVIVAL` without an entry |
+| `player.voiceState()` | `VoiceState` | voice chat state (API 18) |
 | `player.skinTexture()` | [`Texture?`](../ui/render-2d.md) | body skin texture; null for non-client players and while StreamerMode hides skins |
 
 ### GameMode
@@ -219,6 +220,20 @@ Effect ids are compared exactly: `hasEffect("minecraft:speed")` matches, `hasEff
 | `CREATIVE` | creative mode |
 | `ADVENTURE` | adventure mode |
 | `SPECTATOR` | spectator mode |
+
+### VoiceState
+
+| Constant | Description |
+|---|---|
+| `NONE` | not connected to voice chat (API 18) |
+| `DISABLED` | the player turned voice chat off entirely (API 18) |
+| `MUTED` | microphone muted, local player only (API 18) |
+| `IDLE` | connected and silent (API 18) |
+| `WHISPERING` | whispering (API 18) |
+| `TALKING` | talking (API 18) |
+
+Voice chat does not tell others about a muted microphone: another player with a muted microphone is `IDLE`.
+`TALKING` and `WHISPERING` on another player are seen only while their voice reaches you, and last 250 ms after the last sound.
 
 ## Text displays
 

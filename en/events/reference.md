@@ -1,6 +1,6 @@
 # Event list
 
-56 events, grouped by area. Every one fires on the Minecraft client thread except `PacketReceiveEvent` and `PacketSendEvent`. An event with no member table carries no payload. Subscribing, cancelling and options are on [Subscribing](basics.md).
+57 events, grouped by area. Every one fires on the Minecraft client thread except `PacketReceiveEvent` and `PacketSendEvent`. An event with no member table carries no payload. Subscribing, cancelling and options are on [Subscribing](basics.md).
 
 ```kotlin
 on<BlockHitEvent> {
@@ -419,6 +419,7 @@ Covers despawn, death removal and chunk unload alike; the reason is not exposed.
 | Method | Type | Description |
 |---|---|---|
 | `packet()` | [`S2CPacket`](../actions/packets.md) | decoded clientbound packet |
+| `hold()` | [`HeldPacket?`](../actions/packets.md#holding) | puts the packet off until `release()`, null when it cannot (API 18) |
 
 Runs on the netty IO thread; inside a bundle each sub-packet fires separately and cancelling removes it from the bundle.
 
@@ -441,6 +442,7 @@ Runs on the calling thread. For both events only packets the client can decode r
 | `PerspectiveEvent` | no | the point of view changed to a different value (API 2) |
 | `RenderCrosshairEvent` | yes | the vanilla crosshair is about to be drawn (API 2) |
 | `RenderHotbarEvent` | yes | before the hotbar, health, food, armor and experience render (API 16) |
+| `HandRenderEvent` | yes | a first-person hand is drawn: item, bare hand or map (API 18) |
 | `RenderItemEvent` | yes | before the first-person swing transform is applied |
 | `BlockOutlineEvent` | yes | before the targeted block outline is drawn |
 | `SwingSpeedEvent` | no | a hand swing starts and the game asks how long it lasts |
@@ -505,6 +507,43 @@ Cancelling skips the rest of the camera update — third-person distance and cli
 | `current()` | [`Perspective`](../actions/control.md#game-settings) | perspective after the change, never null |
 
 Setting the same perspective again fires nothing.
+
+### HandRenderEvent
+
+| Method | Type | Description |
+|---|---|---|
+| `stage()` | `HandRenderEvent.Stage` | which render step is running (API 18) |
+| `kind()` | `HandRenderEvent.Kind` | what is drawn in this hand (API 18) |
+| `hand()` | [`Hand`](../game/inventory.md) | main hand or off hand (API 18) |
+| `arm()` | [`Arm`](../game/inventory.md) | side of the screen, LEFT or RIGHT (API 18) |
+| `item()` | [`Item`](../game/inventory.md) | stack being drawn, an empty item for `ARM` (API 18) |
+| `swingProgress()` | `float` | swing animation progress, 0..1 (API 18) |
+| `equipProgress()` | `float` | hand height while switching items: 1 raised, 0 lowered, a spear goes below 0 (API 18) |
+| `tickDelta()` | `float` | partial tick progress, 0..1 (API 18) |
+| `translate(x, y, z)` | `void` | offsets the matrix of this step (API 18) |
+| `rotate(degrees, axisX, axisY, axisZ)` | `void` | rotates it about the axis, degrees (API 18) (no effect: axis length squared under 1e-6) |
+| `rotateX(degrees)` | `void` | rotates it about `(1, 0, 0)`, degrees (API 18) |
+| `rotateY(degrees)` | `void` | rotates it about `(0, 1, 0)`, degrees (API 18) |
+| `rotateZ(degrees)` | `void` | rotates it about `(0, 0, 1)`, degrees (API 18) |
+| `scale(x, y, z)` | `void` | scales it per axis (API 18) |
+
+Cancelling at `VIEW` removes everything drawn for that hand, and `MODEL` does not fire for it; cancelling at `MODEL` removes only the model itself.
+Does not fire when vanilla draws nothing: an empty off hand, the bare hand of an invisible player, looking through a spyglass.
+
+### HandRenderEvent.Stage
+
+| Constant | Description |
+|---|---|
+| `VIEW` | before every animation, the matrix is in camera space (API 18) |
+| `MODEL` | after every animation, right before the model is drawn (API 18) |
+
+### HandRenderEvent.Kind
+
+| Constant | Description |
+|---|---|
+| `ITEM` | an item, including while it is being used (API 18) |
+| `ARM` | the empty main hand (API 18) |
+| `MAP` | a filled map; `MODEL` moves the map without the arms holding it (API 18) |
 
 ### RenderItemEvent
 

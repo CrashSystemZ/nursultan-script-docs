@@ -1,6 +1,6 @@
 # API versions
 
-`ApiVersion.CURRENT` is 17. `requireApi(n)` fails the script at load when the running client is older; it cannot rescue a compile error, because a name that does not exist on the older SDK never compiles in the first place.
+`ApiVersion.CURRENT` is 18. `requireApi(n)` fails the script at load when the running client is older; it cannot rescue a compile error, because a name that does not exist on the older SDK never compiles in the first place.
 
 ```kotlin
 requireApi(2)
@@ -16,11 +16,11 @@ val mesh = gpu.indexedMesh(format)
 
 | Method | Type | Description |
 |---|---|---|
-| `ApiVersion.CURRENT` | `int` | script API version of this client, currently 17 |
+| `ApiVersion.CURRENT` | `int` | script API version of this client, currently 18 |
 | `ApiVersion.require(minimum)` | `void` | static (throws `ScriptApiException` when `CURRENT` < `minimum`) |
 | `requireApi(minimum)` | `Unit` | the DSL form of `ApiVersion.require` (throws `ScriptApiException` when `CURRENT` < `minimum`) |
 
-`ApiVersion` has a private constructor: no instance, only the two static members, and the client appends `this client provides v17` to every `Unresolved reference` compile error.
+`ApiVersion` has a private constructor: no instance, only the two static members, and the client appends `this client provides v18` to every `Unresolved reference` compile error.
 Packet records follow the Minecraft version, not this number — see [Packets](../actions/packets.md).
 
 ## What each version added
@@ -311,6 +311,16 @@ API 13 brings the packet classes back in line with Minecraft 26.3.
 | Added in 17 | Documented on |
 |---|---|
 | `sound.play` and `sound.loop` decode `.mp3` | [The assets folder](assets.md) |
+
+### API 18
+
+| Added in 18 | Documented on |
+|---|---|
+| `player.voiceState()` | [Entities and filters](../game/entities.md) |
+| `VoiceState` | [Entities and filters](../game/entities.md) |
+| `HandRenderEvent` | [Event list](../events/reference.md) |
+| `PacketReceiveEvent.hold()` | [Packets](../actions/packets.md) |
+| `HeldPacket` | [Packets](../actions/packets.md) |
 
 Nothing is gated per member: every addition above is present unconditionally in a client of that version, and `requireApi(n)` is the only check that exists.
 API 1 is the surface that carries no marker at all; API 2 members are marked `(API 2)` in the tables of the page that documents them.
