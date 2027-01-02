@@ -90,5 +90,5 @@ sub.unsubscribe()
 ## Потоки и бюджет
 
 Все события приходят на клиентском потоке Minecraft, кроме `PacketReceiveEvent` (IO-поток netty) и `PacketSendEvent` (поток, который отправляет пакет) — см. [Пакеты](../actions/packets.md).
-На один вызов обработчика даётся 250 мс; превышение выключает скрипт, как и 5 исключений подряд — [Песочница и лимиты](../extras/limits.md#бюджеты).
+На один вызов обработчика даётся 250 мс; превышение прерывает этот вызов. 3 превышения за 10 с выключают скрипт, как и 5 исключений подряд — [Песочница и лимиты](../extras/limits.md#бюджеты).
 `Render2DEvent`, `Render3DEvent`, `PacketReceiveEvent` и `PacketSendEvent` полностью игнорируют `EventOptions` — и `priority`, и `ignoreCancelled`.

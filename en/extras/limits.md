@@ -61,11 +61,12 @@ The check runs over the compiled classes before the script executes: a violation
 |---|---|
 | one handler, command or callback invocation | 250 ms |
 | the top level of the file at load | 5 s |
+| handler overruns within 10 s before the script switches off | 3 |
 | throws in a row before the script switches off | 5 |
 | error reports per script | one per 3000 ms, the rest counted as `(+N suppressed)` |
 
-Overrunning throws `ScriptTimeoutError`, reports it and switches the script off; the deadline is checked every 512th instrumented jump.
-One successful invocation resets the throw counter.
+Overrunning throws `ScriptTimeoutError`, reports it and ends that invocation; the deadline is checked every 512th instrumented jump.
+One successful invocation resets the throw counter, not the overrun counter.
 
 ## Exceptions
 
@@ -78,7 +79,7 @@ One successful invocation resets the throw counter.
 | `ScriptTimeoutError` | `Error` | the handler budget ran out |
 
 Each takes a `String message`; `ScriptException` also has a `(message, cause)` constructor.
-`ScriptTimeoutError` is an `Error`, not a `ScriptException` — catching it changes nothing, the script is reported and switched off anyway.
+`ScriptTimeoutError` is an `Error`, not a `ScriptException` — catching it changes nothing, the next deadline check throws it again.
 
 ## Resource limits
 
